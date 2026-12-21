@@ -7,6 +7,7 @@
 import { FONT, FONTORDER, bits, tileBytes, spriteBytes, sprite16Bytes } from './art.js';
 import { TILE_FLAGS, BEHAVIORS, ENEMY_FLAGS, BOSS_FLAGS, BOSS_PATTERNS, THING_TYPES, WIND_DIRS, ENGINE_SPRITES, ENGINE_TEXTS } from './defs.js';
 import { blankProject, normalizeProject } from './templates.js';
+import { STARTER_TILES, STARTER_SPRITES } from './starterart.js';
 
 const inv = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]));
 const BEH = inv(BEHAVIORS), PAT = inv(BOSS_PATTERNS), WIND = inv(WIND_DIRS);
@@ -268,7 +269,7 @@ export function importCalcFiles(files, sample) {
   const notes = [];
   for (const v of vars) if (v.error) notes.push(`${v.file}: skipped (${v.error})`);
   const stages = [];
-  const lib = { tiles: { ...sample.tiles }, sprites: { ...sample.sprites } };
+  const lib = { tiles: { ...STARTER_TILES, ...sample.tiles }, sprites: { ...STARTER_SPRITES, ...sample.sprites } };
   let prefix = null;
   for (const v of vars.filter(v => !v.error && v.type === 0x15)) {
     if (v.data[0] !== 'O'.charCodeAt(0)) continue;
@@ -282,7 +283,7 @@ export function importCalcFiles(files, sample) {
   if (!stages.length) throw new Error('none of the files is a stage file of this engine');
   stages.sort((a, b) => a.num - b.num);
   const prog = vars.find(v => !v.error && (v.type === 0x06 || v.type === 0x05));
-  const project = blankProject(sample, { program: prog?.name || 'GAME', prefix: (prefix || 'GAM').slice(0, 4), title: prog?.name || 'Imported game', logo: (prog?.name || 'GAME').slice(0, 11) });
+  const project = blankProject({ program: prog?.name || 'GAME', prefix: (prefix || 'GAM').slice(0, 4), title: prog?.name || 'Imported game', logo: (prog?.name || 'GAME').slice(0, 11) });
   project.stages = stages.map(s => s.stage);
   project.tiles = lib.tiles; project.sprites = lib.sprites;
   if (prog) {

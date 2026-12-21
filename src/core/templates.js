@@ -1,6 +1,7 @@
-// New projects. A blank game borrows the sample's art library (so there is
-// something to paint with) and gets one small stage that already plays.
+// New projects. A blank game gets the starter art library (drawn for the
+// RPG maker, see starterart.js) and one small stage that already plays.
 import { RULES, ENGINE_TEXTS, BATTLE_MENU } from './defs.js';
+import { STARTER_TILES, STARTER_SPRITES, STARTER_ENGINE_ART } from './starterart.js';
 
 export const FORMAT = 1;
 
@@ -33,7 +34,7 @@ export const GENERIC_TEXTS = {
 export const DEFAULT_MILESTONES = [
   { gems: 15, reward: 'sword', text: 'GEM MILESTONE!\n\nSHARP SWORD:\nYOUR SWORD NOW DEALS\n2 DAMAGE.' },
   { gems: 35, reward: 'heart', text: 'GEM MILESTONE!\n\nEXTRA HEART:\nYOUR LIFE GROWS BY\nONE HEART.' },
-  { gems: 60, reward: 'throw', text: 'GEM MILESTONE!\n\nSTEEL STARS:\nFASTER, AND THEY CUT\nRIGHT THROUGH FOES.' },
+  { gems: 60, reward: 'throw', text: 'GEM MILESTONE!\n\nMAGIC SPARKS:\nFASTER, AND THEY CUT\nRIGHT THROUGH FOES.' },
 ];
 
 export function defaultRules() {
@@ -62,7 +63,7 @@ export function starterStage(n = 1) {
     w: 2, h: 1,
     tiles: [
       { art: 'grass', flags: [] }, { art: 'tree', flags: ['solid'] }, { art: 'bush', flags: ['solid', 'cut'] },
-      { art: 'door', flags: ['solid', 'door'] }, { art: 'shrine', flags: ['checkpoint'] }, { art: 'path', flags: [] },
+      { art: 'door', flags: ['solid', 'door'] }, { art: 'campfire', flags: ['checkpoint'] }, { art: 'path', flags: [] },
       { art: 'water', flags: ['solid'] },
     ],
     shut: 1, pulse: 0, dark: [], wind: {},
@@ -72,28 +73,26 @@ export function starterStage(n = 1) {
       { type: 'enemy1', x: 8, y: 2 }, { type: 'key', x: 9, y: 5 }, { type: 'npc', x: 4, y: 1, talker: 0 },
       { type: 'boss', x: 20, y: 2 }, { type: 'gem', x: 6, y: 5 },
     ],
-    talkers: [{ name: 'OLD MAN', art: 'villager', pages: ['HELLO, HERO!\n\nTHE KEY IS SOMEWHERE\nIN THIS FIELD.', 'PRESS ALPHA TO THROW\nSTARS AT FOES.'] }],
-    enemies: [{ name: 'KAPPA', art: ['kappa0', 'kappa1'], behavior: 'hop', hp: 2, speed: 0, flags: [] }],
-    boss: { name: 'THORNBACK', art: ['thornback0', 'thornback1'], hp: 6, phase2: 3, phase3: 0, flags: [], summon: 1, speed: 1,
+    talkers: [{ name: 'OLD MAN', art: 'villager', pages: ['HELLO, HERO!\n\nTHE KEY IS SOMEWHERE\nIN THIS FIELD.', 'PRESS ALPHA TO THROW\nMAGIC SPARKS AT FOES.'] }],
+    enemies: [{ name: 'SLIME', art: ['slime0', 'slime1'], behavior: 'hop', hp: 2, speed: 0, flags: [] }],
+    boss: { name: 'GOLEM', art: ['golem0', 'golem1'], hp: 6, phase2: 3, phase3: 0, flags: [], summon: 1, speed: 1,
       scripts: [[['stalk', 50], ['charge', 0]], [['stalk', 30], ['charge', 0], ['charge', 0]]] },
   };
 }
 
-export function blankProject(sample, opts = {}) {
+export function blankProject(opts = {}) {
   const p = {
     format: FORMAT,
     game: { title: opts.title || 'My RPG', logo: (opts.logo || 'MY RPG').toUpperCase(), author: opts.author || '',
       program: opts.program || 'MYRPG', prefix: opts.prefix || 'RPG', combat: opts.combat || 'realtime' },
-    sprites: JSON.parse(JSON.stringify(sample.sprites)),
-    tiles: JSON.parse(JSON.stringify(sample.tiles)),
-    engineArt: { ...sample.engineArt },
+    sprites: JSON.parse(JSON.stringify(STARTER_SPRITES)),
+    tiles: JSON.parse(JSON.stringify(STARTER_TILES)),
+    engineArt: { ...STARTER_ENGINE_ART },
     texts: { ...GENERIC_TEXTS },
     milestones: JSON.parse(JSON.stringify(DEFAULT_MILESTONES)),
     rules: defaultRules(),
     stages: [starterStage(1)],
   };
-  p.sprites.villager = { size: 8, rows: ['..XXXX..', '.XooooX.', '.XoXXoX.', '.XooooX.', '..XXXX..', '.XooooX.', 'XoXooXoX', '.XX..XX.'] };
-  p.sprites.sign = { size: 8, rows: ['XXXXXXXX', 'XooooooX', 'XoXXXXoX', 'XooooooX', 'XoXXXooX', 'XXXXXXXX', '...XX...', '...XX...'] };
   for (const t of ENGINE_TEXTS) if (t.def !== undefined && p.texts[t.key] === undefined) p.texts[t.key] = t.def;
   for (const b of BATTLE_MENU) p.texts[b.key] = b.def;
   return p;
@@ -117,4 +116,22 @@ export function normalizeProject(p) {
     s.dark = s.dark || []; s.wind = s.wind || {}; s.pulse = s.pulse || 0;
   }
   return p;
+}
+
+// Add a starter stage to any project, bringing along the starter art it
+// uses when the project does not have pictures by those names.
+export function addStarterStage(p) {
+  const st = starterStage(p.stages.length + 1);
+  for (const t of st.tiles) if (!p.tiles[t.art]) p.tiles[t.art] = [...STARTER_TILES[t.art]];
+  const names = [...st.enemies.flatMap(e => e.art), ...st.boss.art, ...st.talkers.map(t => t.art)];
+  for (const n of names) if (!p.sprites[n]) p.sprites[n] = JSON.parse(JSON.stringify(STARTER_SPRITES[n]));
+  p.stages.push(st);
+  return st;
+}
+
+// A pair of 8x8 pictures for a new enemy kind.
+export function defaultEnemyArt(p) {
+  if (p.sprites.slime0 && p.sprites.slime1) return ['slime0', 'slime1'];
+  const small = Object.keys(p.sprites).filter(k => p.sprites[k].size === 8);
+  return [small[0], small[1] || small[0]];
 }

@@ -1,7 +1,7 @@
 // Game: title, file names, combat style, rules, upgrades and the stage list.
 import { h, field, section, numField, select, textField, toast, modal, clone } from '../ui.js';
 import { RULES, MILESTONE_INFO, LIMITS, nameProblems, varNames, stageVarName } from '../../core/defs.js';
-import { starterStage } from '../../core/templates.js';
+import { addStarterStage } from '../../core/templates.js';
 import { logoBytes } from '../../core/pack.js';
 import { LCD_BG, LCD_FG } from '../ui.js';
 
@@ -110,7 +110,7 @@ export function render(app, main) {
     h('p', { class: 'hint' }, `Players go through the stages in this order. Each one ends when its boss is beaten. Up to ${LIMITS.maxStages} stages.`),
     list,
     h('button', { disabled: p.stages.length >= LIMITS.maxStages, onclick: () => {
-      app.change(pp => { pp.stages.push(starterStage(pp.stages.length + 1)); });
+      app.change(pp => { addStarterStage(pp); });
       if (!p.sprites.villager) app.change(pp => { pp.stages[pp.stages.length - 1].talkers[0].art = Object.keys(pp.sprites).find(k => pp.sprites[k].size === 8); });
       app.go('stages', { stageIndex: app.project.stages.length - 1 });
       toast('Added a starter stage. Change it to make it yours.');

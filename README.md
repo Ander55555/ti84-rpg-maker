@@ -48,8 +48,11 @@ To build it yourself, see [Building the app from source](#building-the-app-from-
 1. **File → New Game…** Give it a title, a program name (up to 8 letters,
    this is what shows in the calculator's `PRGM` menu) and a short file
    prefix (up to 4 letters, used for the AppVars). Pick **Real-time** or
-   **Turn-based** combat. You can start from a blank starter stage or from a
-   copy of *Blade of the Nine Oni*.
+   **Turn-based** combat. You can start from the starter game or from a
+   copy of *Blade of the Nine Oni*. The starter game comes with its own art
+   set, drawn for this app: a knight, slimes, bats, skeletons, goblins,
+   ghosts, a stone eye, two bosses (a golem and a slime king) and 29 tiles
+   for fields, forests, caves and castles. Use it, change it or replace it.
 2. Open **Stages** and paint on the map. Click a tile in the palette, then
    click or drag on the map. Use the **Things** tool to place enemies, the
    boss, keys, gems, hearts and characters who talk.
@@ -376,7 +379,7 @@ or push a tag such as `v0.1.0`.
 ```
 engine/            Z80 engine: engine.asm and the two combat modules
 samples/           oniblade.json, the sample game as a project
-src/core/          pure JS: art, packing, build, project zip, import
+src/core/          pure JS: art, starter art, packing, build, project zip, import
 src/emu/           the TI-84 emulator (Z80 core + OS call emulation)
 src/main/          Electron main process (window, menus, files)
 src/renderer/      the editor UI (plain JS modules, bundled by esbuild)
@@ -390,6 +393,8 @@ tools/             build, tests, Oni importer and regression scripts
 
 * the Oni sample builds into its 11 calculator files and boots in the
   emulator,
+* a new game uses none of the sample game's art, and a starter stage can be
+  added to the sample game,
 * the starter stage can be played to the end with real-time and with
   turn-based combat (an automatic player walks it), and a battle happens,
 * a project survives a zip round trip,
@@ -430,6 +435,8 @@ before you release.
 * *Blade of the Nine Oni* and its engine, by Andrew
   ([ti84-samurai-rpg](https://github.com/Ander55555/ti84-samurai-rpg)),
   are the base of the engine and the sample game.
+* The starter art (`src/core/starterart.js`) was drawn for this app and is
+  not taken from the sample game.
 * [pasmo](https://pasmo.speccy.org/) by Julián Albo, GPL v3
   (`vendor/pasmo/COPYING`); here built to WebAssembly with Emscripten.
 * [z80-emulator](https://www.npmjs.com/package/z80-emulator), MIT.

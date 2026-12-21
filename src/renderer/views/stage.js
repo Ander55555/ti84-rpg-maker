@@ -4,6 +4,7 @@ import { h, field, section, numField, select, textField, toast, modal, clone, dr
 import { artPicker, libArt } from '../pickers.js';
 import { TILE_FLAG_INFO, BEHAVIORS, BEHAVIOR_INFO, ENEMY_FLAGS, BOSS_FLAGS, BOSS_PATTERNS, THING_INFO, LIMITS, WIND_DIRS, stageVarName } from '../../core/defs.js';
 import { StageLayout, packStage } from '../../core/pack.js';
+import { defaultEnemyArt } from '../../core/templates.js';
 
 const TABS = [['map', 'Map'], ['tiles', 'Tiles'], ['enemies', 'Enemies & boss'], ['talk', 'Characters'], ['text', 'Stage text'], ['settings', 'Size & settings']];
 const SPEED = [[0, 'Fast (every frame)'], [1, 'Normal'], [3, 'Slow'], [7, 'Very slow']];
@@ -280,7 +281,7 @@ function enemiesTab(app, body, st) {
   body.append(section('Enemies (up to 4 kinds a stage)', cards,
     st.enemies.length < 4 ? h('button', { onclick: () => S(s => {
       const prev = s.enemies[s.enemies.length - 1];
-      s.enemies.push(prev ? clone(prev) : { name: 'FOE', art: ['kappa0', 'kappa1'], behavior: 'walk', hp: 2, speed: 1, flags: [] });
+      s.enemies.push(prev ? clone(prev) : { name: 'FOE', art: defaultEnemyArt(app.project), behavior: 'walk', hp: 2, speed: 1, flags: [] });
       s.enemies[s.enemies.length - 1].name = 'NEW FOE';
     }) }, '+ Add enemy kind') : null));
 

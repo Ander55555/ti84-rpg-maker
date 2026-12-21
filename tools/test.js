@@ -6,7 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { buildProject } from '../src/core/build.js';
 import { Calc, CPU_HZ } from '../src/emu/calc.js';
-import { blankProject } from '../src/core/templates.js';
+import { blankProject, addStarterStage } from '../src/core/templates.js';
 import { varNames } from '../src/core/defs.js';
 import { projectToZip, projectFromZip } from '../src/core/projectzip.js';
 import { importCalcFiles } from '../src/core/importcalc.js';
@@ -27,7 +27,7 @@ const fresh = n => { const g = new Uint8Array(40); g[0] = 1; g[1] = n; g[2] = n 
 
 // play the starter stage: walk right along the path to the boss, fight
 async function playStarter(combat) {
-  const p = blankProject(sample, { combat });
+  const p = blankProject({ combat });
   const r = await buildProject(p, engine);
   const c = boot(r, p, fresh(1));
   const S = r.syms, peek = n => c.mem[S[n]];
@@ -66,7 +66,7 @@ ok(!c1.error && c1.pixels().some(v => v), 'the Oni sample boots to its title scr
 for (const combat of ['realtime', 'turn']) await playStarter(combat);
 
 // zip round trip
-const p = blankProject(sample);
+const p = blankProject();
 p.engineOverrides = { 'combat_realtime.asm': engine['combat_realtime.asm'] + '\n; edited\n' };
 const back = projectFromZip(projectToZip(p, r1.files));
 ok(back.engineOverrides['combat_realtime.asm'].endsWith('; edited\n') && back.stages.length === 1, 'a project .zip keeps the game and edited engine code');
@@ -77,13 +77,23 @@ const imp = importCalcFiles(files, sample).project;
 ok(imp.stages.length === 9 && JSON.stringify(imp.stages.map(s => s.map)) === JSON.stringify(sample.stages.map(s => s.map)), 'importing the calculator files gives back the nine maps');
 
 // many stages
-const big = blankProject(sample);
+const big = blankProject();
 for (let i = 2; i <= 12; i++) big.stages.push(JSON.parse(JSON.stringify(big.stages[0])));
 const rb = await buildProject(big, engine);
 ok(rb.files.some(f => f.name === 'RPGSTC'), 'stage 12 is named RPGSTC');
 const cb = boot(rb, big, fresh(12));
 cb.run(CPU_HZ * 0.5); cb.pressed.add('2nd'); cb.run(CPU_HZ * 0.1); cb.pressed.delete('2nd'); cb.run(CPU_HZ * 0.5);
 ok(!cb.error && cb.mem[rb.syms.stg_num] === 12, 'stage 12 loads from its file');
+
+// new games use the starter art, not the sample game's
+const fresh0 = blankProject();
+const oniArt = new Set([...Object.values(sample.tiles).map(r => r.join('')), ...Object.values(sample.sprites).map(v => v.rows.join(''))]);
+const reused = [...Object.entries(fresh0.tiles).map(([k, r]) => [k, r.join('')]), ...Object.entries(fresh0.sprites).map(([k, v]) => [k, v.rows.join('')])]
+  .filter(([k, r]) => oniArt.has(r) && /[Xo]/.test(r)).map(([k]) => k);
+ok(!reused.length, 'a new game has none of the sample game\'s art ' + reused.join(' '));
+const oniPlus = JSON.parse(JSON.stringify(sample));
+addStarterStage(oniPlus);
+ok((await buildProject(oniPlus, engine)).files.length === 12, 'adding a starter stage to the sample game builds');
 
 console.log(failed ? `${failed} FAILED` : 'all passed');
 process.exit(failed ? 1 : 0);

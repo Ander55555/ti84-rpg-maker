@@ -120,7 +120,7 @@ export const app = {
     if (start === 'oni') p = normalizeProject(JSON.parse(JSON.stringify(this.sample)));
     else {
       const prog = (title.toUpperCase().replace(/[^A-Z0-9]/g, '') || 'MYRPG').replace(/^[0-9]+/, '').slice(0, 8) || 'MYRPG';
-      p = blankProject(this.sample, { title, logo: title.toUpperCase().replace(/[^A-Z0-9 !.,'\-:/?]/g, '').slice(0, 11) || 'MY RPG',
+      p = blankProject({ title, logo: title.toUpperCase().replace(/[^A-Z0-9 !.,'\-:/?]/g, '').slice(0, 11) || 'MY RPG',
         program: prog, prefix: prog.slice(0, 3) });
     }
     p.game.combat = combat;
@@ -192,7 +192,7 @@ async function boot() {
     app.project = normalizeProject(start.project); app.path = start.path || null;
     app.setDirty(!!start.dirty);
   } else {
-    app.project = blankProject(app.sample);
+    app.project = blankProject();
     app.setDirty(false);
   }
   app.render();
