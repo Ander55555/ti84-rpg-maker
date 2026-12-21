@@ -8,6 +8,11 @@
     "test": "node tools/test.js"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "z80-emulator": "^2.3.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2"
   }
 }

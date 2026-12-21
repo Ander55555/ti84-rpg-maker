@@ -293,7 +293,7 @@ title:
             call draw_str
             ld a,(gs_bells)
             ld de,$3B1A             ; x=59
-            call draw_num1
+            call draw_numa
             ld hl,txt_gems
             ld de,$1F21             ; x=31 y=33
             call draw_str
@@ -3689,6 +3689,10 @@ dn_1:       ld c,a
             ld a,c
 draw_num1:  add a,26
             jp draw_char
+; a = 0..99 at d, e: one digit, or two from 10 up
+draw_numa:  cp 10
+            jr c,draw_num1
+            jr draw_num2
 
 ; full-screen message box. hl = text. waits for 2nd
 msg_screen:
@@ -3781,7 +3785,7 @@ ss_2:       ld hl,txt_st_katana
             call draw_str
             ld a,(gs_bells)
             ld de,$202F
-            call draw_num1
+            call draw_numa
             ld hl,txt_press
             ld de,$4237
             call draw_str

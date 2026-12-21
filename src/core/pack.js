@@ -272,6 +272,7 @@ export function genDataInc(project, engine = {}) {
     if (t.combat && t.combat !== engine.combat) continue;
     let v = project.texts[t.key] ?? t.def;
     if (v === undefined) throw new Error(`missing engine text ${t.key}`);
+    if (t.key === 'txt_bells') v = v.replace(/\/\d+$/, '/' + project.stages.length);   // keep the total right
     lines.push(t.key + ':');
     lines.push(db(enc(v, t.w || TEXT_W, t.lines || 7, `the text "${t.label || t.key}"`)));
   }

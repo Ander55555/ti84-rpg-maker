@@ -191,7 +191,7 @@ bd_hp:      ld hl,txt_b_foe
             inc d
             ld ix,(bt_foe)
             ld a,(ix+5)
-            call bt_numa
+            call draw_numa
             ld hl,player_0
             ld a,20
             ld e,25
@@ -269,14 +269,10 @@ bt_say_n:   ld (bt_num),a
             inc d
             inc d
             inc d
-            call bt_numa
+            call draw_numa
 bs_w:       ld hl,txt_press
             ld de,$4237
             call draw_str
             call lcd_copy
             jp wait_2nd
 
-; a = 0..99 at d, e: one digit or two
-bt_numa:    cp 10
-            jp c,draw_num1
-            jp draw_num2
