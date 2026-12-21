@@ -67,11 +67,6 @@ export const ENGINE_TEXTS = [
   { key: 'txt_stash', label: 'Found a gem stash' },
   { key: 'txt_shrine', label: 'Reached a checkpoint' },
   { key: 'txt_over', label: 'Game over' },
-  { key: 'txt_ms0', label: 'Upgrade: sword level up' },
-  { key: 'txt_ms1', label: 'Upgrade: extra heart' },
-  { key: 'txt_ms2', label: 'Upgrade: faster thrown weapon' },
-  { key: 'txt_ms3', label: 'Upgrade: sword level up again' },
-  { key: 'txt_ms4', label: 'Upgrade: two thrown weapons' },
   { key: 'txt_ending1', label: 'Ending page 1' },
   { key: 'txt_ending2', label: 'Ending page 2' },
   { key: 'txt_done', label: 'Game already finished' },
@@ -108,3 +103,19 @@ export function nameProblems(project) {
   if (!/^[A-Z][A-Z0-9]{0,3}$/.test(g.prefix || '')) out.push('The file prefix must be 1-4 letters or digits, starting with a letter.');
   return out;
 }
+
+// Game rules a beginner can change (config.inc equates).
+export const RULES = [
+  { key: 'startHearts', eq: 'START_HP', label: 'Hearts at the start', min: 1, max: 9, def: 3 },
+  { key: 'maxHearts', eq: 'MAX_HP', label: 'Most hearts the player can have', min: 1, max: 9, def: 9 },
+  { key: 'stashGems', eq: 'STASH_GEMS', label: 'Gems in a gem stash', min: 1, max: 99, def: 10 },
+  { key: 'touchDamage', eq: 'TOUCH_DMG', label: 'Hearts lost when an enemy or shot hits', min: 1, max: 9, def: 1 },
+  { key: 'pitDamage', eq: 'PIT_DMG', label: 'Hearts lost falling in a pit or lava', min: 0, max: 9, def: 1 },
+  { key: 'invincibleTime', eq: 'INV_TIME', label: 'Frames of safety after a hit', min: 1, max: 200, def: 40 },
+  { key: 'knockback', eq: 'KNOCK_TIME', label: 'Knockback after a hit (frames)', min: 0, max: 30, def: 6 },
+  { key: 'swordDamage', eq: 'SWORD_DMG', label: 'Sword damage at level 1', min: 1, max: 9, def: 1 },
+  { key: 'throwRange', eq: 'THROW_RANGE', label: 'Thrown weapon range (frames)', min: 4, max: 120, def: 36 },
+  { key: 'throwRangeUp', eq: 'THROW_RANGE2', label: 'Thrown weapon range after its upgrade', min: 4, max: 120, def: 30 },
+];
+export const MILESTONE_REWARDS = { sword: 0, heart: 1, throw: 2 };
+export const MILESTONE_INFO = { sword: 'Sword level +1 (more damage)', heart: 'Extra heart', throw: 'Thrown weapon level +1 (1: faster and pierces, 2: two at once)' };

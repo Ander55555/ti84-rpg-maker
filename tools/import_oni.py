@@ -59,7 +59,14 @@ for name, (a, outline) in captured.items():
 proj['sprites'] = lib_sprites
 proj['tiles'] = lib_tiles
 proj['engineArt'] = engine_art
-proj['texts'] = dict(ns['TEXT'])
+texts = dict(ns['TEXT'])
+ms = [(15, 'sword', 0), (35, 'heart', 1), (60, 'throw', 2), (90, 'heart', 1), (125, 'sword', 3), (165, 'heart', 1), (210, 'throw', 4)]
+proj['milestones'] = [dict(gems=g, reward=r, text=texts['txt_ms%d' % k]) for (g, r, k) in ms]
+for k in range(5):
+    del texts['txt_ms%d' % k]
+proj['texts'] = texts
+proj['rules'] = dict(startHearts=3, maxHearts=9, stashGems=10, touchDamage=1, pitDamage=1, invincibleTime=40,
+                     knockback=6, swordDamage=1, throwRange=36, throwRangeUp=30)
 # ---- stages
 proj['stages'] = []
 for n in range(1, 10):
@@ -96,7 +103,7 @@ for n in range(1, 10):
                  dark=list(sp.get('dark', [])), wind={str(k): v for k, v in sp.get('wind', {}).items()},
                  start=dict(x=(sr % st.w) * 12 + sx, y=(sr // st.w) * 7 + sy),
                  map=[''.join('%x' % t for t in row) for row in grid],
-                 things=things, enemies=en, boss=boss)
+                 things=things, talkers=[], enemies=en, boss=boss)
     proj['stages'].append(stage)
 
 json.dump(proj, open(sys.argv[2], 'w'), indent=1)

@@ -1,14 +1,21 @@
 ; =====================================================================
-;  BLADE OF THE NINE ONI
-;  A top-down action adventure for the TI-84 Plus / TI-84 Plus Silver
-;  Edition (also TI-83 Plus).  No shell needed:  Asm(prgmONIBLADE)
+;  TI-84 RPG MAKER ENGINE (based on Blade of the Nine Oni)
+;  A top-down action adventure engine for the TI-84 Plus / TI-84 Plus
+;  Silver Edition (also TI-83 Plus).  No shell needed:  Asm(prgmNAME)
 ;
 ;  This program is the engine. Each stage lives in its own AppVar,
-;  ONIST1 .. ONIST9 (they may sit in Archive). The game keeps its save
-;  in the AppVar ONISAVE and borrows a work AppVar, ONITMP, while it runs.
+;  <prefix>ST1, ST2 ... (they may sit in Archive). The game keeps its save
+;  in <prefix>SAVE and borrows a work AppVar, <prefix>TMP, while it runs.
+;  Art and text are in <prefix>DATA, copied in behind the program.
 ;
-;  Assembler: pasmo (raw binary), packaged to .8xp by tools/build.py
+;  config.inc (made by the RPG maker for each game) sets the game's
+;  numbers and picks the combat module: combat_realtime.asm or
+;  combat_turn.asm, or a maker's own.
+;
+;  Assembler: pasmo (raw binary), packaged to .8xp by the RPG maker
 ; =====================================================================
+
+            include "config.inc"
 
 GBUF        equ $9340           ; plotSScreen, 768 bytes, our draw buffer
 VARS        equ $9872           ; appBackUpScreen, 768 bytes free RAM
@@ -66,6 +73,7 @@ E_SHURI     equ 12
 E_SHOT      equ 13
 E_BOULDER   equ 14
 E_STASH     equ 15
+E_NPC       equ 16              ; stage file: 16 + talker number
 
 ; enemy behaviours and flags (stage file, 4 bytes per kind)
 EF_ARMOR    equ 1               ; front is armored
@@ -79,8 +87,8 @@ BF_FLY      equ 4
 NENTS       equ 10
 ES          equ 10              ; bytes per entity
 MAXSTAGE    equ 3072            ; biggest stage file
-SH_SIZE     equ 66              ; stage header
-NPTRS       equ 13
+SH_SIZE     equ 68              ; stage header
+NPTRS       equ 14
 GS_SIZE     equ 40
 
 ; ---- RAM layout
@@ -124,8 +132,9 @@ stg_tname   equ stg+58
 stg_tintro  equ stg+60
 stg_tboss   equ stg+62
 stg_tclear  equ stg+64
+stg_talk    equ stg+66          ; talking characters and signs
 
-gs          equ VARS+250        ; saved game state, GS_SIZE bytes
+gs          equ stg+SH_SIZE     ; saved game state, GS_SIZE bytes
 gs_valid    equ gs+0
 gs_stage    equ gs+1            ; 1..9, 10 = all done
 gs_bells    equ gs+2
@@ -153,7 +162,7 @@ gs_rhp      equ gs+39
 GS_STAGE    equ gs+9
 GS_STAGE_N  equ 26
 
-rt          equ VARS+290
+rt          equ gs+GS_SIZE
 px          equ rt+0
 py          equ rt+1
 pdir        equ rt+2
@@ -316,7 +325,7 @@ title_play:
             or a
             jr z,title_new
             ld a,(gs_stage)
-            cp 10
+            cp NSTAGES+1
             jr c,tp_go
             ld hl,txt_done
             call msg_screen
@@ -349,7 +358,7 @@ tn_clr:     ld (hl),a
             djnz tn_clr
             inc a
             ld (gs_stage),a
-            ld a,3
+            ld a,START_HP
             ld (gs_maxhp),a
             ld hl,txt_intro1
             call msg_screen
@@ -473,7 +482,7 @@ sc_clr:     ld (hl),a
             ld (gs_cproom),a        ; $FF: next stage starts from the top
             call save_game
             ld a,(gs_stage)
-            cp 10
+            cp NSTAGES+1
             jp c,begin_stage
             ld hl,txt_ending1
             call msg_screen
@@ -596,7 +605,10 @@ load_stage:
             ldir
             ld a,(gs_stage)
             add a,'0'
-            ld (OP1+6),a
+            cp '9'+1
+            jr c,ls_ch
+            add a,'A'-'9'-1         ; stages 10 and up: A, B, C ...
+ls_ch:      ld (OP1+STAGE_CH),a
             rst $28
             dw _ChkFindSym
             ld hl,txt_missing
@@ -765,14 +777,11 @@ ld_chk:     ld bc,(scratch)         ; size must match this program
 ld_fail:    ld (osmsg),hl
             jp quit
 
+load_data_end:
 os_bad:     db "RUN WITH Asm(",0
 os_lowram:  db "NEED MORE FREE RAM",0
-os_nodata:  db "SEND ONIDATA TOO",0
-name_data:  db $15,"ONIDATA",0
-
-name_save:  db $15,"ONISAVE",0
-name_tmp:   db $15,"ONITMP",0,0
-name_stage: db $15,"ONIST1",0,0
+            include "names.inc"     ; os_nodata, name_data, name_save,
+                                    ; name_tmp, name_stage (9 bytes each)
 
 ; ---------------------------------------------------------------------
 quit_save:                          ; CLEAR during play: save and quit
@@ -919,10 +928,19 @@ up_hurt:    ld a,(entry_x)          ; fell in: back to where we came in
             ld a,(pinv)
             or a
             ret nz
-            ld hl,php
-            dec (hl)
-            ld a,40
+            ld a,PIT_DMG
+            call hurt_player
+            ld a,INV_TIME
             ld (pinv),a
+            ret
+; a = damage: take it from Jenkin's hearts (not below 0)
+hurt_player:
+            ld b,a
+            ld a,(php)
+            sub b
+            jr nc,hp_ok
+            xor a
+hp_ok:      ld (php),a
             ret
 
 up_control:
@@ -957,6 +975,8 @@ up_noatk:
             ld a,(newkeys)
             bit K_2ND,a
             jr z,up_noswing
+            call try_talk
+            ret c                   ; talked instead of swinging
             ld a,13
             ld (patk),a
             ret
@@ -1341,12 +1361,81 @@ ts_lim:     cp c
             jr c,ts_none
             ld a,(pdir)
             ld (ix+3),a
-            ld (ix+4),36            ; range in frames
+            ld (ix+4),THROW_RANGE   ; range in frames
             ld a,(gs_shlv)
             or a
             jr z,ts_none
-            ld (ix+4),30
+            ld (ix+4),THROW_RANGE2
 ts_none:    pop af
+            ret
+
+; --- talking: 2nd next to a character or sign shows its pages
+try_talk:
+            call player_box         ; a box 4 px ahead of Jenkin
+            ld a,(pdir)
+            call dir_delta
+            ld hl,boxa
+            ld a,d
+            add a,a
+            add a,a
+            add a,(hl)
+            ld (hl),a
+            inc hl
+            ld a,e
+            add a,a
+            add a,a
+            add a,(hl)
+            ld (hl),a
+            ld ix,ents
+            ld b,NENTS
+tt_l:       ld a,(ix+0)
+            cp E_NPC
+            jr nz,tt_n
+            push bc
+            call ent_box
+            call box_overlap
+            pop bc
+            jr c,tt_yes
+tt_n:       ld de,ES
+            add ix,de
+            djnz tt_l
+            or a
+            ret
+tt_yes:     ld a,(ix+9)
+            call talk_ptr
+            ld de,16
+            add hl,de
+            ld b,(hl)               ; pages
+            inc hl
+tt_pg:      push bc
+            push hl
+            call msg_screen
+            pop hl
+tt_sk:      ld a,(hl)
+            inc hl
+            cp $FF
+            jr nz,tt_sk
+            pop bc
+            djnz tt_pg
+            scf
+            ret
+; a = talker number -> hl = its entry (16 bytes art, pages, texts)
+talk_ptr:   ld hl,(stg_talk)
+            inc hl                  ; skip the count
+            or a
+            ret z
+            ld b,a
+tp_l:       ld de,16
+            add hl,de
+            ld c,(hl)
+            inc hl
+tp_p:       ld a,(hl)
+            inc hl
+            cp $FF
+            jr nz,tp_p
+            dec c
+            jr nz,tp_p
+            djnz tp_l
             ret
 
 ; --- sword
@@ -1422,7 +1511,7 @@ sword_hits:
             ld a,(pdir)
             ld (hit_dir),a
             ld a,(gs_swlv)
-            inc a
+            add a,SWORD_DMG
             ld (hitdmg),a
             jp hit_enemies
 
@@ -1871,7 +1960,17 @@ lr_spawn:   push bc
 
 ; a = type, d = tile x, e = tile y
 spawn_tile:
-            ld c,a
+            cp E_NPC                ; 16 + n: talking character n
+            jr c,st_0
+            sub E_NPC
+            push af
+            ld a,E_NPC
+            call st_0
+            pop bc
+            ret c
+            ld (ix+9),b
+            ret
+st_0:       ld c,a
             cp E_KEY
             jr nz,st_1
             ld hl,gs_keybits
@@ -2006,6 +2105,8 @@ ue_dispatch:
             jp z,ai_shot
             cp E_BOULDER
             jp z,ai_boulder
+            cp E_NPC
+            ret nc                  ; characters just stand there
             jp ai_pickup
 
 ; ---- enemies: shared part
@@ -2790,7 +2891,7 @@ pk_3:       cp E_VESSEL
             call set_bit
             ld hl,gs_maxhp
             ld a,(hl)
-            cp 9
+            cp MAX_HP
             jr nc,pk_3b
             inc (hl)
 pk_3b:      ld a,(hl)
@@ -2804,7 +2905,7 @@ pk_4:       cp E_STASH
             call set_bit
             ld hl,txt_stash
             call msg_screen
-            ld a,10
+            ld a,STASH_GEMS
             jp add_gems
 pk_5:       ld a,1                  ; shrine bell
             ld (f_seal),a
@@ -2828,14 +2929,7 @@ ms_check:
             ld a,(gs_ms)
             cp NMS
             ret nc
-            ld l,a
-            ld h,0
-            ld e,l
-            ld d,h
-            add hl,hl
-            add hl,de
-            ld de,ms_tab
-            add hl,de
+            call ms_ptr
             ld e,(hl)
             inc hl
             ld d,(hl)
@@ -2846,59 +2940,41 @@ ms_check:
             sbc hl,de
             pop hl
             ret c
-            ld a,(hl)
+            ld a,(hl)               ; reward: 0 sword, 1 heart, 2 throw
+            inc hl
+            ld e,(hl)
+            inc hl
+            ld d,(hl)
+            push de                 ; its message
             ld hl,gs_ms
             inc (hl)
-            push af
             ld hl,gs_swlv
             or a
-            jr z,ms_up
-            cp 3
             jr z,ms_up
             ld hl,gs_shlv
             cp 2
             jr z,ms_up
-            cp 4
-            jr z,ms_up
             ld hl,gs_maxhp          ; a heart
             ld a,(hl)
-            cp 9
+            cp MAX_HP
             jr nc,ms_h
 ms_up:      inc (hl)
 ms_h:       ld a,(gs_maxhp)
             ld (php),a
-            pop af
-            add a,a
-            ld hl,ms_txt
-            add a,l
-            ld l,a
-            adc a,h
-            sub l
-            ld h,a
-            ld a,(hl)
-            inc hl
-            ld h,(hl)
-            ld l,a
+            pop hl
             call msg_screen
             jr ms_check
-
-; gems needed, reward (0 katana, 1 heart, 2 shuriken, 3 katana, 4 shuriken)
-NMS         equ 7
-ms_tab:     dw 15
-            db 0
-            dw 35
-            db 1
-            dw 60
-            db 2
-            dw 90
-            db 1
-            dw 125
-            db 3
-            dw 165
-            db 1
-            dw 210
-            db 4
-ms_txt:     dw txt_ms0, txt_ms1, txt_ms2, txt_ms3, txt_ms4
+; a = milestone -> hl = its entry in ms_tab (dw gems, db reward, dw text)
+ms_ptr:     ld l,a
+            ld h,0
+            ld e,l
+            ld d,h
+            add hl,hl
+            add hl,hl
+            add hl,de
+            ld de,ms_tab
+            add hl,de
+            ret
 
 ; knockback while hurt. carry = entity is busy being hurt
 ent_hurt:
@@ -3043,11 +3119,11 @@ ent_touch:
             call ent_box
             call box_overlap
             ret nc
-            ld hl,php
-            dec (hl)
-            ld a,40
+            ld a,TOUCH_DMG
+            call hurt_player
+            ld a,INV_TIME
             ld (pinv),a
-            ld a,6
+            ld a,KNOCK_TIME
             ld (pknock),a
             xor a
             ld (patk),a
@@ -3566,7 +3642,12 @@ de_one:     ld a,(ix+0)
             ld de,16
             add hl,de
             jr de_spr
-de_eng:     sub E_PUFF
+de_eng:     cp E_NPC
+            jr c,de_e1
+            ld a,(ix+9)
+            call talk_ptr
+            jr de_spr
+de_e1:      sub E_PUFF
             add a,a
             add a,a
             ld hl,ent_gfx
@@ -3973,14 +4054,7 @@ ss_1:       ld de,$2C13
             ld a,(gs_ms)            ; next milestone
             cp NMS
             jr nc,ss_2
-            ld l,a
-            ld h,0
-            ld e,l
-            ld d,h
-            add hl,hl
-            add hl,de
-            ld de,ms_tab
-            add hl,de
+            call ms_ptr
             ld a,(hl)
             inc hl
             ld h,(hl)

@@ -2,7 +2,7 @@
 // the stages and wrap everything as TI-83+/84+ files.
 import { assemble } from './asm.js';
 import { genDataInc, packStage, makeVar } from './pack.js';
-import { genConfigInc, engineFeatures } from './config.js';
+import { genConfigInc, genNamesInc, engineFeatures } from './config.js';
 import { varNames, stageVarName, nameProblems } from './defs.js';
 
 // Asm( refuses programs over 8 KB (internal size $2000, marker included).
@@ -21,6 +21,7 @@ export async function buildProject(project, engineFiles, opts = {}) {
   const files = { ...engineFiles };
   files['data.inc'] = genDataInc(project, feat);
   files['config.inc'] = genConfigInc(project, feat);
+  files['names.inc'] = genNamesInc(project);
   const res = await assemble(files, opts.main || 'engine.asm');
   if (!res.ok) throw new Error('The engine did not assemble:\n' + res.log);
   const { bin, syms } = res;
@@ -29,7 +30,9 @@ export async function buildProject(project, engineFiles, opts = {}) {
   const end = PROG_START + bin.length;
   report.push(`engine: ${bin.length} bytes, code ends at $${ce.toString(16).toUpperCase()}`);
   if (ce > 0xC000) throw new Error(`The engine code is too big: it ends at $${ce.toString(16)}, past $C000 (the calculator can't run code there). Remove features or shorten custom code.`);
-  if (ce > dataAt) throw new Error('The engine code reaches past the split point: raise SPLIT in engine.asm.');
+  // Code may run on into the data part (it is copied in at start), but
+  // the loader itself must sit in the program part.
+  if ((syms.load_data_end || 0) > dataAt) throw new Error('The engine loader reaches past the split point: lower the code before load_data.');
   const prog = bin.slice(0, 2 + split), extra = bin.slice(2 + split);
   if (prog.length > ASM_LIMIT) throw new Error(`The program part is ${prog.length} bytes; Asm( runs at most ${ASM_LIMIT}.`);
   if (extra.length !== syms.DATA_LEN) throw new Error('internal: data length mismatch');

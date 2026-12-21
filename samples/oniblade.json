@@ -1788,6 +1788,43 @@
   "boulder1": "oni_boulder1",
   "stash": "oni_stash"
  },
+ "milestones": [
+  {
+   "gems": 15,
+   "reward": "sword",
+   "text": "GEM MILESTONE!\n\nSHARP KATANA:\nYOUR SWORD NOW DEALS\n2 DAMAGE."
+  },
+  {
+   "gems": 35,
+   "reward": "heart",
+   "text": "GEM MILESTONE!\n\nEXTRA HEART:\nYOUR LIFE GROWS BY\nONE HEART."
+  },
+  {
+   "gems": 60,
+   "reward": "throw",
+   "text": "GEM MILESTONE!\n\nSTEEL SHURIKEN:\nFASTER, AND THEY CUT\nRIGHT THROUGH FOES."
+  },
+  {
+   "gems": 90,
+   "reward": "heart",
+   "text": "GEM MILESTONE!\n\nEXTRA HEART:\nYOUR LIFE GROWS BY\nONE HEART."
+  },
+  {
+   "gems": 125,
+   "reward": "sword",
+   "text": "GEM MILESTONE!\n\nMOON KATANA:\nYOUR SWORD NOW DEALS\n3 DAMAGE."
+  },
+  {
+   "gems": 165,
+   "reward": "heart",
+   "text": "GEM MILESTONE!\n\nEXTRA HEART:\nYOUR LIFE GROWS BY\nONE HEART."
+  },
+  {
+   "gems": 210,
+   "reward": "throw",
+   "text": "GEM MILESTONE!\n\nTWIN SHURIKEN:\nTHROW TWO AT ONCE."
+  }
+ ],
  "texts": {
   "txt_title2": "OF THE NINE ONI",
   "txt_title3": "2ND: PLAY",
@@ -1803,11 +1840,6 @@
   "txt_stash": "A GEM STASH!\n\nTEN GEMS ARE YOURS.",
   "txt_shrine": "STONE LANTERN\n\nCHECKPOINT SET.\nLIFE RESTORED.\nGAME SAVED.",
   "txt_over": "JENKIN FELL...\n\nA TRUE SAMURAI RISES\nAGAIN.\n\nRETURN TO CHECKPOINT.",
-  "txt_ms0": "GEM MILESTONE!\n\nSHARP KATANA:\nYOUR SWORD NOW DEALS\n2 DAMAGE.",
-  "txt_ms1": "GEM MILESTONE!\n\nEXTRA HEART:\nYOUR LIFE GROWS BY\nONE HEART.",
-  "txt_ms2": "GEM MILESTONE!\n\nSTEEL SHURIKEN:\nFASTER, AND THEY CUT\nRIGHT THROUGH FOES.",
-  "txt_ms3": "GEM MILESTONE!\n\nMOON KATANA:\nYOUR SWORD NOW DEALS\n3 DAMAGE.",
-  "txt_ms4": "GEM MILESTONE!\n\nTWIN SHURIKEN:\nTHROW TWO AT ONCE.",
   "txt_ending1": "THE NINTH BELL RINGS.\n\nONE BY ONE THE ONI\nSINK BELOW THE EARTH,\nSEALED ONCE MORE.",
   "txt_ending2": "JENKIN SHEATHES HIS\nBLADE AND WALKS ON.\n\nTHANK YOU FOR PLAYING\nBLADE OF THE NINE ONI!\n\n        THE END",
   "txt_done": "ALL NINE BELLS RING.\n\nPRESS MODE ON THE\nTITLE FOR A NEW GAME.",
@@ -1824,6 +1856,18 @@
   "txt_st_shuri": "SHURIKEN:",
   "txt_press": "2ND >",
   "txt_paused": "PAUSED"
+ },
+ "rules": {
+  "startHearts": 3,
+  "maxHearts": 9,
+  "stashGems": 10,
+  "touchDamage": 1,
+  "pitDamage": 1,
+  "invincibleTime": 40,
+  "knockback": 6,
+  "swordDamage": 1,
+  "throwRange": 36,
+  "throwRangeUp": 30
  },
  "stages": [
   {
@@ -2036,6 +2080,7 @@
      "y": 19
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "KAPPA",
@@ -2332,6 +2377,7 @@
      "y": 17
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "KAPPA",
@@ -2672,6 +2718,7 @@
      "y": 16
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "ASHIGARU",
@@ -2906,6 +2953,7 @@
      "y": 16
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "KITSUNE",
@@ -3216,6 +3264,7 @@
      "y": 17
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "PUPPET",
@@ -3457,6 +3506,7 @@
      "y": 17
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "SCROLL",
@@ -3720,6 +3770,7 @@
      "y": 24
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "TENGU",
@@ -4002,6 +4053,7 @@
      "y": 23
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "ONISOLDIER",
@@ -4317,6 +4369,7 @@
      "y": 26
     }
    ],
+   "talkers": [],
    "enemies": [
     {
      "name": "SHADOW",

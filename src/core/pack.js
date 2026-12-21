@@ -3,7 +3,7 @@
 // TI file wrappers (.8xp / .8xv).
 import { tileBytes, spriteBytes, sprite16Bytes, enc, FONT, FONTORDER, bits, TEXT_W } from './art.js';
 import { ENGINE_SPRITES, ENGINE_TEXTS, TILE_FLAGS, BEHAVIORS, ENEMY_FLAGS, BOSS_FLAGS,
-  BOSS_PATTERNS, THING_TYPES, WIND_DIRS, LIMITS, stageVarName, varNames } from './defs.js';
+  BOSS_PATTERNS, THING_TYPES, WIND_DIRS, LIMITS, MILESTONE_REWARDS, stageVarName, varNames } from './defs.js';
 
 const BLANK_TILE = Array(8).fill('........');
 
@@ -176,7 +176,7 @@ export function packStage(project, stage, num, engine = {}) {
   sec.push(enc(stage.intro, TEXT_W, 7, 'the stage intro'));
   sec.push(enc(stage.bossText, TEXT_W, 7, 'the boss text'));
   sec.push(enc(stage.clear, TEXT_W, 7, 'the stage clear text'));
-  if (engine.talk) {
+  {
     // talkers: count, then per talker: 16 bytes art, pages, texts
     const tk = stageTalkers(stage);
     const tb = [tk.length];
@@ -189,7 +189,7 @@ export function packStage(project, stage, num, engine = {}) {
     sec.push(tb);
   }
   // header
-  const SH = engine.talk ? 68 : 66;
+  const SH = 68;
   const hd = Array(SH).fill(0);
   hd[0] = 'O'.charCodeAt(0);
   hd[1] = num;
@@ -215,7 +215,7 @@ export function packStage(project, stage, num, engine = {}) {
     hd.splice(24 + i * 4, 4, BEHAVIORS[e.behavior], e.hp, e.speed || 0, flagBits(e.flags, ENEMY_FLAGS));
   });
   let off = SH;
-  const nptr = engine.talk ? 14 : 13;
+  const nptr = 14;
   if (sec.length !== nptr) throw new Error('internal: section count');
   const body = [];
   sec.forEach((s, i) => {
@@ -275,6 +275,20 @@ export function genDataInc(project, engine = {}) {
     lines.push(t.key + ':');
     lines.push(db(enc(v, t.w || TEXT_W, t.lines || 7, `the text "${t.label || t.key}"`)));
   }
+  // gem milestones: dw gems, db reward, dw message (same messages shared)
+  const ms = project.milestones || [];
+  const msgs = [];
+  lines.push(`NMS equ ${ms.length}`, 'ms_tab:');
+  let last = 0;
+  ms.forEach((m, i) => {
+    if (MILESTONE_REWARDS[m.reward] === undefined) throw new Error(`unknown upgrade "${m.reward}"`);
+    if (!(m.gems > last && m.gems <= 999)) throw new Error('gem upgrades must come at rising gem totals, up to 999');
+    last = m.gems;
+    let k = msgs.indexOf(m.text);
+    if (k < 0) { k = msgs.length; msgs.push(m.text); }
+    lines.push(` dw ${m.gems}`, ` db ${MILESTONE_REWARDS[m.reward]}`, ` dw txt_ms${k}`);
+  });
+  msgs.forEach((t, k) => { lines.push(`txt_ms${k}:`, db(enc(t, TEXT_W, 7, `the upgrade message ${k + 1}`))); });
   lines.push('title_logo:');
   const lg = logoBytes(project.game.logo);
   for (let i = 0; i < lg.length; i += 12) lines.push(db(lg.slice(i, i + 12)));
