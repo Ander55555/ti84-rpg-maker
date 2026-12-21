@@ -29,7 +29,6 @@
       "!dist/**/*.map",
       "src/main/**",
       "engine/**",
-      "samples/**",
       "build/icon.png",
       "package.json"
     ],

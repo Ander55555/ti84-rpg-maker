@@ -33,7 +33,6 @@ export const app = {
   undoStack: [],
   redoStack: [],
   engineFiles: null,
-  sample: null,
   viewState: {},
 
   // Every edit goes through here: snapshot for undo, then apply.
@@ -103,28 +102,20 @@ export const app = {
   async newGame() {
     if (!(await this.confirmDiscard())) return;
     const body = h('div', { class: 'form' });
-    let title = 'My RPG', combat = 'realtime', start = 'blank';
+    let title = 'My RPG', combat = 'realtime';
     const t = h('input', { value: title, oninput: e => { title = e.target.value; } });
     body.append(
       field('Game title', t),
-      field('Start from', h('div', { class: 'radios' },
-        h('label', {}, h('input', { type: 'radio', name: 'st', checked: true, onchange: () => { start = 'blank'; } }), ' A small starter game (one stage you can change)'),
-        h('label', {}, h('input', { type: 'radio', name: 'st', onchange: () => { start = 'oni'; } }), ' Blade of the Nine Oni (the full sample game, 9 stages)'))),
       field('Combat', h('div', { class: 'radios' },
         h('label', {}, h('input', { type: 'radio', name: 'cb', checked: true, onchange: () => { combat = 'realtime'; } }), ' Real-time action (swing the sword, dodge)'),
         h('label', {}, h('input', { type: 'radio', name: 'cb', onchange: () => { combat = 'turn'; } }), ' Turn-based battles (FIGHT / THROW / GUARD / RUN)'))),
     );
     const ok = await modal('New game', body, [['Create', true, 'primary'], ['Cancel', false]]);
     if (!ok) return;
-    let p;
-    if (start === 'oni') p = normalizeProject(JSON.parse(JSON.stringify(this.sample)));
-    else {
-      const prog = (title.toUpperCase().replace(/[^A-Z0-9]/g, '') || 'MYRPG').replace(/^[0-9]+/, '').slice(0, 8) || 'MYRPG';
-      p = blankProject({ title, logo: title.toUpperCase().replace(/[^A-Z0-9 !.,'\-:/?]/g, '').slice(0, 11) || 'MY RPG',
-        program: prog, prefix: prog.slice(0, 3) });
-    }
+    const prog = (title.toUpperCase().replace(/[^A-Z0-9]/g, '') || 'MYRPG').replace(/^[0-9]+/, '').slice(0, 8) || 'MYRPG';
+    const p = blankProject({ title, logo: title.toUpperCase().replace(/[^A-Z0-9 !.,'\-:/?]/g, '').slice(0, 11) || 'MY RPG',
+      program: prog, prefix: prog.slice(0, 3) });
     p.game.combat = combat;
-    if (start === 'oni') { p.game.title = title || p.game.title; }
     this.load(p, null);
     toast('New game ready. Press F5 to play it.');
   },
@@ -185,7 +176,6 @@ async function boot() {
       h('button', { class: 'primary', onclick: () => app.go('play') }, '▶ Play')),
     h('div', { id: 'body' }, h('nav', { id: 'nav' }), h('main', { id: 'main' })));
   app.engineFiles = await api.engineFiles();
-  app.sample = JSON.parse(await api.readSample('oniblade.json'));
   let start = null;
   try { const s = localStorage.getItem('t84rpg:autosave'); if (s) start = JSON.parse(s); } catch { /* ignore */ }
   if (start && start.project) {

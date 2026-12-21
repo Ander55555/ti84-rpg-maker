@@ -5,7 +5,7 @@ A Windows app for making action RPGs that run on a real **TI-84 Plus** or
 sprites, paint the maps, write the dialogue, pick real-time or turn-based
 combat, and press **Export**. The app hands you calculator files you send
 with TI Connect: one program and a few AppVars, laid out exactly like the
-sample game *Blade of the Nine Oni*.
+game *Blade of the Nine Oni*, whose engine this app is built on.
 
 It is meant for two kinds of people:
 
@@ -48,8 +48,8 @@ To build it yourself, see [Building the app from source](#building-the-app-from-
 1. **File → New Game…** Give it a title, a program name (up to 8 letters,
    this is what shows in the calculator's `PRGM` menu) and a short file
    prefix (up to 4 letters, used for the AppVars). Pick **Real-time** or
-   **Turn-based** combat. You can start from the starter game or from a
-   copy of *Blade of the Nine Oni*. The starter game comes with its own art
+   **Turn-based** combat. Every new game starts as a small starter game
+   with one playable stage. It comes with its own art
    set, drawn for this app: a knight, slimes, bats, skeletons, goblins,
    ghosts, a stone eye, two bosses (a golem and a slime king) and 29 tiles
    for fields, forests, caves and castles. Use it, change it or replace it.
@@ -240,7 +240,7 @@ itself and loads the rest from the DATA AppVar at start.
   The import tells you how exact it was.
 * **Source code of a game with the same structure** as Oni (the
   `tools/stageN.py` maps and `src/*.asm`): `tools/import_oni.py` converts it
-  to a project. That is how `samples/oniblade.json` was made.
+  to a project file you can open in the app.
 * A game on a different engine cannot be imported.
 
 ---
@@ -350,10 +350,10 @@ Each character is an index into the engine's font; `$FE` is a new line and
 ### Project JSON
 
 `project.json` (and `.t84rpg`) holds `game` (title, names, combat, story),
-`rules`, `milestones`, `art` (the sprite library), `engineArt`, `texts`,
+`rules`, `milestones`, `sprites` and `tiles` (the art library), `engineArt`, `texts`,
 `stages` (map, tiles with properties, things, enemies, boss, characters,
-texts) and `engineOverrides` (only the engine files you changed or added). `samples/oniblade.json` is
-a complete example.
+texts) and `engineOverrides` (only the engine files you changed or added).
+Save a new game and look at the file for a complete example.
 
 ---
 
@@ -378,12 +378,12 @@ or push a tag such as `v0.1.0`.
 
 ```
 engine/            Z80 engine: engine.asm and the two combat modules
-samples/           oniblade.json, the sample game as a project
 src/core/          pure JS: art, starter art, packing, build, project zip, import
 src/emu/           the TI-84 emulator (Z80 core + OS call emulation)
 src/main/          Electron main process (window, menus, files)
 src/renderer/      the editor UI (plain JS modules, bundled by esbuild)
 vendor/pasmo/      pasmo assembler built to WebAssembly (GPL, see COPYING)
+tests/fixtures/    the Oni game as a project, used only by the tests (not in the app)
 tools/             build, tests, Oni importer and regression scripts
 ```
 
@@ -391,17 +391,18 @@ tools/             build, tests, Oni importer and regression scripts
 
 `npm test` (`tools/test.js`) checks that:
 
-* the Oni sample builds into its 11 calculator files and boots in the
+* the Oni test game builds into its 11 calculator files and boots in the
   emulator,
-* a new game uses none of the sample game's art, and a starter stage can be
-  added to the sample game,
+* a new game uses none of the Oni game's art, and a starter stage can be
+  added to a bigger game,
 * the starter stage can be played to the end with real-time and with
   turn-based combat (an automatic player walks it), and a battle happens,
 * a project survives a zip round trip,
-* importing the Oni calculator files gives back all 9 maps,
+* importing the Oni calculator files gives back all 9 maps, with and
+  without its art library to match against,
 * a 12-stage game builds and loads.
 
-`tools/oni_regress.js` builds the sample into the original Oni repository's
+`tools/oni_regress.js` builds the Oni test game into the original Oni repository's
 Python test harness, where all 9 stages are played to the end with the same
 frame counts as the original game.
 
@@ -434,9 +435,9 @@ before you release.
 
 * *Blade of the Nine Oni* and its engine, by Andrew
   ([ti84-samurai-rpg](https://github.com/Ander55555/ti84-samurai-rpg)),
-  are the base of the engine and the sample game.
+  are the base of the engine. The game itself is not included in the app.
 * The starter art (`src/core/starterart.js`) was drawn for this app and is
-  not taken from the sample game.
+  not taken from *Blade of the Nine Oni*.
 * [pasmo](https://pasmo.speccy.org/) by Julián Albo, GPL v3
   (`vendor/pasmo/COPYING`); here built to WebAssembly with Emscripten.
 * [z80-emulator](https://www.npmjs.com/package/z80-emulator), MIT.

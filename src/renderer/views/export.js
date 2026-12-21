@@ -61,13 +61,13 @@ export function render(app, main) {
       api.native ? h('button', { onclick: () => app.openFolder() }, 'Open a project folder…') : null)));
 
   main.append(section('Import a game from calculator files',
-    h('p', {}, 'Have only the .8xp and .8xv files of a game made with this engine (or with Blade of the Nine Oni\'s)? Pick all of them and the stages come back as an editable project: maps, tiles and their properties, enemies, boss and text. The program itself is machine code, so this editor\'s engine takes its place.'),
+    h('p', {}, 'Have only the .8xp and .8xv files of a game made with this engine? Pick all of them and the stages come back as an editable project: maps, tiles and their properties, enemies, boss and text. The program itself is machine code, so this editor\'s engine takes its place.'),
     h('button', { onclick: async () => {
       const list = await api.openCalcFiles();
       if (!list || !list.length) return;
       if (!(await app.confirmDiscard())) return;
       try {
-        const { project, notes } = importCalcFiles(list.map(f => ({ name: f.name, bytes: fromB64(f.base64) })), app.sample);
+        const { project, notes } = importCalcFiles(list.map(f => ({ name: f.name, bytes: fromB64(f.base64) })));
         app.load(project, null);
         await modal('Imported', h('div', {}, h('p', {}, `${project.stages.length} stage(s) imported. Save the project to keep it.`),
           notes.length ? h('ul', {}, notes.map(n => h('li', {}, n))) : null));

@@ -163,7 +163,8 @@ pre.code.view { max-height: 60vh; overflow: auto; background: #15181b; padding: 
 .modalback { position: fixed; inset: 0; background: #0009; display: flex; align-items: center; justify-content: center; z-index: 50; }
 .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; width: min(760px, 92vw); max-height: 88vh; overflow: auto; }
 .modal .buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
-.modal .form input { width: 100%; }
+.modal .form input:not([type=radio]):not([type=checkbox]) { width: 100%; }
+.radios label { display: flex; align-items: center; gap: 8px; font-weight: normal; color: var(--text); font-size: 14px; }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #2f3a26; border: 1px solid var(--accent2); padding: 10px 16px; border-radius: 8px; z-index: 60; transition: opacity .5s; max-width: 80vw; }
 .toast.error { background: #3a2423; border-color: var(--danger); }
 .toast.gone { opacity: 0; }

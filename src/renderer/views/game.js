@@ -54,7 +54,7 @@ export function render(app, main) {
     h('div', { class: 'choice' },
       h('label', { class: 'opt' + (cs === 'realtime' ? ' on' : '') },
         h('input', { type: 'radio', name: 'combat', checked: cs === 'realtime', onchange: () => app.change(pp => { pp.game.combat = 'realtime'; }, { rerender: true }) }),
-        h('b', {}, 'Real-time action'), h('div', { class: 'hint' }, 'Like Blade of the Nine Oni: 2ND swings the sword, ALPHA throws, enemies and bosses attack in real time with their own moves.')),
+        h('b', {}, 'Real-time action'), h('div', { class: 'hint' }, '2ND swings the sword, ALPHA throws, enemies and bosses attack in real time with their own moves.')),
       h('label', { class: 'opt' + (cs === 'turn' ? ' on' : '') },
         h('input', { type: 'radio', name: 'combat', checked: cs === 'turn', onchange: () => app.change(pp => { pp.game.combat = 'turn'; }, { rerender: true }) }),
         h('b', {}, 'Turn-based battles'), h('div', { class: 'hint' }, 'Walk about as normal. Touching a foe (or hitting it first, for a free first strike) opens a battle screen: FIGHT, THROW, GUARD or RUN. Bosses fight a battle when their gate shuts.'))),

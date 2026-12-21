@@ -69,8 +69,6 @@ ipcMain.handle('engine:files', async () => {
   for (const f of fs.readdirSync(dir)) if (/\.(asm|inc)$/.test(f)) out[f] = fs.readFileSync(path.join(dir, f), 'utf8');
   return out;
 });
-ipcMain.handle('sample:read', async (e, name) =>
-  fs.readFileSync(path.join(ROOT, 'samples', path.basename(name)), 'utf8'));
 ipcMain.handle('app:confirm-close', () => { win.forceClose = true; win.close(); });
 ipcMain.handle('app:ask', async (e, { message, detail, buttons }) =>
   (await dialog.showMessageBox(win, { type: 'question', message, detail, buttons, cancelId: buttons.length - 1 })).response);

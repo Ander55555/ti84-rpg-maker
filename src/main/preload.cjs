@@ -10,7 +10,6 @@ contextBridge.exposeInMainWorld('api', {
   writeFiles: (o) => ipcRenderer.invoke('export:write', o),
   showFolder: (f) => ipcRenderer.invoke('export:show', f),
   engineFiles: () => ipcRenderer.invoke('engine:files'),
-  readSample: (n) => ipcRenderer.invoke('sample:read', n),
   confirmClose: () => ipcRenderer.invoke('app:confirm-close'),
   ask: (o) => ipcRenderer.invoke('app:ask', o),
   version: () => ipcRenderer.invoke('app:version'),

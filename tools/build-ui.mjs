@@ -14,11 +14,9 @@ await esbuild.build({
 });
 fs.copyFileSync(path.join(root, 'src/renderer/index.html'), path.join(dist, 'index.html'));
 fs.copyFileSync(path.join(root, 'src/renderer/style.css'), path.join(dist, 'style.css'));
-// the engine and the sample, for the web build (the app reads them from disk)
+// the engine, for the web build (the app reads them from disk)
 fs.mkdirSync(path.join(dist, 'engine'), { recursive: true });
 const eng = fs.readdirSync(path.join(root, 'engine')).filter(f => /\.(asm|inc)$/.test(f));
 for (const f of eng) fs.copyFileSync(path.join(root, 'engine', f), path.join(dist, 'engine', f));
 fs.writeFileSync(path.join(dist, 'engine', 'manifest.json'), JSON.stringify(eng));
-fs.mkdirSync(path.join(dist, 'samples'), { recursive: true });
-fs.copyFileSync(path.join(root, 'samples/oniblade.json'), path.join(dist, 'samples/oniblade.json'));
 console.log('built dist/');

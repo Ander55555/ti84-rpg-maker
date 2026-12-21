@@ -264,12 +264,13 @@ function decodeEngine(full, project, lib, notes) {
   }
 }
 
-export function importCalcFiles(files, sample) {
+// library: art to match against by name (default: the starter art).
+export function importCalcFiles(files, library = {}) {
   const vars = files.map(f => { try { return { ...readVarFile(f.bytes), file: f.name }; } catch (e) { return { error: e.message, file: f.name }; } });
   const notes = [];
   for (const v of vars) if (v.error) notes.push(`${v.file}: skipped (${v.error})`);
   const stages = [];
-  const lib = { tiles: { ...STARTER_TILES, ...sample.tiles }, sprites: { ...STARTER_SPRITES, ...sample.sprites } };
+  const lib = { tiles: { ...STARTER_TILES, ...library.tiles }, sprites: { ...STARTER_SPRITES, ...library.sprites } };
   let prefix = null;
   for (const v of vars.filter(v => !v.error && v.type === 0x15)) {
     if (v.data[0] !== 'O'.charCodeAt(0)) continue;

@@ -65,7 +65,6 @@ const browserApi = {
     for (const f of list) out[f] = await (await fetch('engine/' + f)).text();
     return out;
   },
-  async readSample(name) { return (await fetch('samples/' + name)).text(); },
   async confirmClose() {},
   async ask({ message, buttons }) { return confirm(message + '\n\nPress OK to go on without saving.') ? 1 : buttons.length - 1; },
   async version() { return 'web'; },

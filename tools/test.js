@@ -1,4 +1,4 @@
-// npm test: builds the sample and the starter games, and plays the starter
+// npm test: builds the Oni test game (tests/fixtures, not shipped) and the starter games, and plays the starter
 // game's stage in the emulator (real-time and turn-based) until the boss
 // falls.
 import fs from 'fs';
@@ -14,7 +14,7 @@ import { importCalcFiles } from '../src/core/importcalc.js';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const engine = {};
 for (const f of fs.readdirSync(path.join(root, 'engine'))) engine[f] = fs.readFileSync(path.join(root, 'engine', f), 'utf8');
-const sample = JSON.parse(fs.readFileSync(path.join(root, 'samples/oniblade.json'), 'utf8'));
+const sample = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/oniblade.json'), 'utf8'));
 let failed = 0;
 const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) failed++; };
 
@@ -75,6 +75,8 @@ ok(back.engineOverrides['combat_realtime.asm'].endsWith('; edited\n') && back.st
 const files = r1.files.map(f => ({ name: f.file, bytes: f.bytes }));
 const imp = importCalcFiles(files, sample).project;
 ok(imp.stages.length === 9 && JSON.stringify(imp.stages.map(s => s.map)) === JSON.stringify(sample.stages.map(s => s.map)), 'importing the calculator files gives back the nine maps');
+const imp2 = importCalcFiles(files).project;
+ok(imp2.stages.length === 9 && JSON.stringify(imp2.stages.map(s => s.map)) === JSON.stringify(sample.stages.map(s => s.map)), 'importing without the sample library also gives back the nine maps');
 
 // many stages
 const big = blankProject();

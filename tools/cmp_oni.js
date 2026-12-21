@@ -1,7 +1,7 @@
-// Builds samples/oniblade.json and compares the bytes with an Oni build dir.
+// Builds tests/fixtures/oniblade.json and compares the bytes with an Oni build dir.
 import fs from 'fs';
 import { buildProject } from '../src/core/build.js';
-const proj = JSON.parse(fs.readFileSync('samples/oniblade.json', 'utf8'));
+const proj = JSON.parse(fs.readFileSync('tests/fixtures/oniblade.json', 'utf8'));
 const eng = { 'engine.asm': fs.readFileSync('engine/engine.asm', 'utf8') };
 const ref = process.argv[2];
 const r = await buildProject(proj, eng);

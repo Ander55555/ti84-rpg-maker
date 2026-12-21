@@ -1,10 +1,10 @@
-// Build samples/oniblade.json with the engine in engine/ into a copy of
+// Build tests/fixtures/oniblade.json with the engine in engine/ into a copy of
 // the Oni test harness (OUT/build), so its Python autoplayer can check it.
 import fs from 'fs';
 import path from 'path';
 import { buildProject } from '../src/core/build.js';
 const out = process.argv[2];
-const proj = JSON.parse(fs.readFileSync(process.argv[3] || 'samples/oniblade.json', 'utf8'));
+const proj = JSON.parse(fs.readFileSync(process.argv[3] || 'tests/fixtures/oniblade.json', 'utf8'));
 const eng = {};
 for (const f of fs.readdirSync('engine')) eng[f] = fs.readFileSync(path.join('engine', f), 'utf8');
 const r = await buildProject(proj, eng);
