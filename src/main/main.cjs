@@ -1,5 +1,5 @@
 // Electron main process: the window, menus and file access.
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -40,10 +40,14 @@ function createWindow() {
       { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' },
     ] },
     { label: 'Play', submenu: [{ label: 'Play in Emulator', accelerator: 'F5', click: send('play') }] },
-    { label: 'View', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' },
+    { label: 'View', submenu: [
+      { label: 'Simple Mode', click: send('modeSimple') },
+      { label: 'Advanced Mode', click: send('modePro') },
+      { type: 'separator' }, { role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' },
       { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'togglefullscreen' }] },
     { label: 'Help', submenu: [
       { label: 'Guide', click: send('help') },
+      { label: 'Check for Updates…', click: () => checkForUpdates(true) },
       { label: 'Project on GitHub', click: () => shell.openExternal('https://github.com/Ander55555/ti84-rpg-maker') },
     ] },
   ]);
@@ -52,5 +56,40 @@ function createWindow() {
 
 const handlers = require('./handlers.cjs');
 
-app.whenReady().then(createWindow);
+// ---- updates: new versions come from the GitHub Releases of the project.
+// Only the installed version (the Setup .exe) can update itself.
+let updater = null;
+function getUpdater() {
+  if (updater !== null) return updater;
+  updater = false;
+  if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) return updater;
+  // only the installer writes app-update.yml (the zip and portable copies have none)
+  if (!require('fs').existsSync(path.join(process.resourcesPath, 'app-update.yml'))) return updater;
+  try {
+    updater = require('electron-updater').autoUpdater;
+    updater.autoDownload = true;
+    updater.on('update-downloaded', async info => {
+      const r = await dialog.showMessageBox(win, { type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0,
+        message: `TI-84 RPG Maker ${info.version} is ready.`, detail: 'Restart to use the new version. Save your game first; you will be asked if there are unsaved changes.' });
+      if (r.response === 0) updater.quitAndInstall();
+    });
+  } catch { updater = false; }
+  return updater;
+}
+async function checkForUpdates(byHand) {
+  const u = getUpdater();
+  if (!u) {
+    if (byHand) dialog.showMessageBox(win, { type: 'info', message: 'This copy cannot update itself.', detail: 'Only the installed version (TI-84 RPG Maker Setup .exe) updates itself. Download new versions from the project\'s Releases page on GitHub.' });
+    return;
+  }
+  try {
+    const r = await u.checkForUpdates();
+    if (byHand && (!r || !r.isUpdateAvailable)) dialog.showMessageBox(win, { type: 'info', message: 'You have the newest version.', detail: 'Version ' + app.getVersion() });
+    else if (byHand) dialog.showMessageBox(win, { type: 'info', message: `Downloading version ${r.updateInfo.version}…`, detail: 'You will be asked to restart when it is ready.' });
+  } catch (e) {
+    if (byHand) dialog.showMessageBox(win, { type: 'warning', message: 'Could not check for updates.', detail: String(e.message || e).split('\n')[0] });
+  }
+}
+
+app.whenReady().then(() => { createWindow(); setTimeout(() => checkForUpdates(false), 5000); });
 app.on('window-all-closed', () => app.quit());

@@ -1,0 +1,43 @@
+TI-84 RPG Maker
+Copyright (c) 2026 Andrew (github.com/Ander55555). All rights reserved.
+
+This software (the TI-84 RPG Maker app, its source code, its engine and its
+starter art, together "the Software") is proprietary. The source code is
+published so people can read it; that does not make it open source.
+
+1. Using the app
+   You may download, install and use the app as published by the author,
+   for free, for any purpose, including commercial purposes.
+
+2. Your games are yours
+   Games, stages, art, text and other content you make with the app belong
+   to you. You may share and sell them however you like.
+   When you export a game, the app builds the TI-84 engine (and any engine
+   code you changed in your project) into your calculator files. You may
+   distribute those calculator files as part of your game, and you may
+   change the engine files inside your own projects for your own games.
+   The starter art that comes with new games may be used, changed and
+   shipped in your games.
+
+3. What you may not do
+   Except as allowed above, you may not copy, modify, distribute, sell,
+   sublicense, or publish the Software or any part of it, or make other
+   apps or tools from it, without written permission from the author.
+   You may not remove or change this notice.
+
+4. Third-party parts
+   Some parts of the Software are by other people and keep their own
+   licences, which this notice does not change:
+   - pasmo (vendor/pasmo), by Julian Albo: GNU General Public License v3,
+     see vendor/pasmo/COPYING. Its source code is at https://pasmo.speccy.org/
+   - z80-emulator: MIT License.
+   - Electron, electron-updater and the other packages listed in
+     package.json: their own licences, included in the app's files.
+
+5. No warranty
+   The Software is provided "as is", without warranty of any kind. The
+   author is not liable for any claim, damage or other liability arising
+   from the Software or its use, including lost data or a calculator that
+   needs its memory cleared.
+
+For other uses, contact the author through GitHub.

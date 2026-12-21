@@ -35,12 +35,16 @@ export function freshSave(project, n) {
   return g;
 }
 
-export function render(app, main) {
+export const current = () => run;
+
+// opts.compact: no title, key list or build card (advanced mode shows those
+// in its own panels).
+export function render(app, main, opts = {}) {
   stop();
   const p = app.project, vs = app.viewState;
   vs.playFrom = vs.playFrom ?? 'title';
   vs.speed = vs.speed || 1;
-  main.append(h('h1', {}, 'Play'));
+  if (!opts.compact) main.append(h('h1', {}, 'Play'));
   const screen = document.createElement('canvas');
   screen.width = 96 * 5; screen.height = 64 * 5; screen.className = 'pix lcd screen';
   const info = h('div', { class: 'playinfo' });
@@ -70,12 +74,12 @@ export function render(app, main) {
         h('div', { class: 'toolrow' }, h('button', { class: 'primary', onclick: () => start() }, '↻ Restart'), from),
         h('div', { class: 'toolrow' }, speed, saveSel),
         info),
-      section('Keys',
+      opts.compact ? null : section('Keys',
         h('table', { class: 'keys' },
           [['Arrows', 'Arrows'], ['2ND', 'Shift, Z or Space'], ['ALPHA', 'Ctrl, X or Alt'], ['MODE', 'M or Tab'], ['GRAPH', 'G'], ['ENTER', 'Enter'], ['CLEAR', 'Esc or Backspace'], ['DEL', 'Delete']]
             .map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b)))),
         h('p', { class: 'hint' }, 'Click the screen first so the game gets your key presses.')),
-      section('Build', report))));
+      opts.compact ? null : section('Build', report))));
 
   const ctx = screen.getContext('2d');
   const img = ctx.createImageData(96, 64);
@@ -104,12 +108,14 @@ export function render(app, main) {
     let r;
     try { r = await buildProject(p, app.engine()); }
     catch (e) {
+      app.log?.(e.message, 'error');
       msg.textContent = ''; msg.className = 'playmsg err';
       msg.append(h('b', {}, 'The game could not be built. '), e.message.split('\n').slice(0, 6).join('\n'));
       ctx.fillStyle = LCD_BG; ctx.fillRect(0, 0, screen.width, screen.height);
       return;
     }
     report.textContent = r.report.join('\n');
+    app.log?.('Built: ' + r.report.join(' · '));
     const names = varNames(p);
     const appvars = r.files.filter(f => f.kind !== 'program').map(f => ({ name: f.name, data: r.bins[f.name], archived: true }));
     let save = null;
@@ -117,7 +123,8 @@ export function render(app, main) {
     else if ((vs.saveMode || 'keep') === 'keep' && app.lastSave?.key === names.save) save = app.lastSave.bytes;
     const calc = new Calc({ program: r.bins[names.program], split: r.split, appvars, save, saveName: names.save });
     msg.textContent = '';
-    run = { calc, raf: 0, last: performance.now() };
+    run = { calc, raf: 0, last: performance.now(), syms: r.syms, build: r };
+    for (const b of app.breakpoints || []) if (r.syms[b] !== undefined) calc.breaks.add(r.syms[b]);
     if (vs.playFrom !== 'title') {
       // skip the title: press 2ND (PLAY) once it is up
       calc.run(CPU_HZ * 0.4); calc.pressed.add('2nd'); calc.run(CPU_HZ * 0.1); calc.pressed.delete('2nd');
@@ -137,11 +144,13 @@ export function render(app, main) {
       if (!run || run.calc !== calc) return;
       const dt = Math.min(0.05, (now - run.last) / 1000);
       run.last = now;
-      const alive = calc.run(CPU_HZ * dt * vs.speed);
+      const alive = calc.paused ? true : calc.run(CPU_HZ * dt * vs.speed);
       paint(calc);
+      app.onPlayFrame?.(run);
       const sv = calc.varBytes(names.save);
       if (sv) app.lastSave = { key: names.save, bytes: sv };
       if (!alive) {
+        app.log?.(calc.error ? 'Crashed: ' + calc.error : 'The game ended.', calc.error ? 'error' : '');
         msg.className = 'playmsg ' + (calc.error ? 'err' : '');
         msg.textContent = calc.error ? 'The game crashed: ' + calc.error + '. On a real calculator this could clear its RAM. If you changed engine code, check it; otherwise please report it.'
           : 'The game ended.' + (calc.home.length ? ' It left this on the home screen: ' + calc.home.join(' / ') : '') + ' Press Restart to play again.';

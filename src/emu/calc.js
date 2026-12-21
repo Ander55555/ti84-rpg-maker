@@ -42,6 +42,9 @@ export class Calc {
     this.tStateCount = 0;
     this.onFrame = null;
     this.error = null;
+    this.breaks = new Set();      // debugger breakpoints (addresses)
+    this.paused = false;
+    this.resumeOnce = false;
     if (save && saveName) this.alloc(saveName, save);
     this.makeArchive(appvars.filter(v => v.archived));
     for (const v of appvars.filter(v => !v.archived)) this.alloc(v.name, v.data);
@@ -180,19 +183,17 @@ export class Calc {
   }
 
   // Run about t t-states. Returns false once the program has ended.
+  // Run for t T-states. Stops early at a breakpoint (paused = true).
   run(t) {
-    if (this.exited) return false;
-    const cpu = this.cpu, r = cpu.regs;
+    if (this.exited || this.paused) return !this.exited;
+    const r = this.cpu.regs;
     const stop = this.tStateCount + t;
+    const br = this.breaks;
     try {
       while (this.tStateCount < stop) {
-        const pc = r.pc;
-        if (pc === 0x0028) { this.bcall(); this.tStateCount += 100; continue; }
-        if (pc === 0x0100) { this.exited = true; return false; }
-        if (pc < 0x4000 || (pc >= 0x8000 && pc < 0x9D93) || pc >= 0xC000) {
-          throw new Error(`the program jumped to $${pc.toString(16).toUpperCase().padStart(4, '0')}, where a real calculator would crash`);
-        }
-        cpu.step();
+        if (br.size && br.has(r.pc) && !this.resumeOnce) { this.paused = true; return true; }
+        this.resumeOnce = false;
+        if (!this.stepOne()) return false;
       }
     } catch (e) {
       this.error = e.message;
@@ -201,6 +202,25 @@ export class Calc {
     }
     return true;
   }
+
+  // One instruction (or one emulated OS call). false once the program ended.
+  stepOne() {
+    const cpu = this.cpu, pc = cpu.regs.pc;
+    if (pc === 0x0028) { this.bcall(); this.tStateCount += 100; return true; }
+    if (pc === 0x0100) { this.exited = true; return false; }
+    if (pc < 0x4000 || (pc >= 0x8000 && pc < 0x9D93) || pc >= 0xC000) {
+      throw new Error(`the program jumped to $${pc.toString(16).toUpperCase().padStart(4, '0')}, where a real calculator would crash`);
+    }
+    cpu.step();
+    return true;
+  }
+
+  // Debugger: step one instruction while paused, or carry on.
+  step() {
+    if (this.exited) return false;
+    try { return this.stepOne(); } catch (e) { this.error = e.message; this.exited = true; return false; }
+  }
+  resume() { if (this.paused) { this.paused = false; this.resumeOnce = true; } }
 
   // 96x64 pixels, 1 = black
   pixels() {

@@ -20,7 +20,7 @@
   },
   "main": "src/main/main.cjs",
   "author": "Andrew",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "build": {
     "appId": "com.ander55555.ti84rpgmaker",
     "productName": "TI-84 RPG Maker",
@@ -30,7 +30,16 @@
       "src/main/**",
       "engine/**",
       "build/icon.png",
+      "LICENSE",
       "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Ander55555",
+        "repo": "ti84-rpg-maker",
+        "releaseType": "release"
+      }
     ],
     "directories": {
       "output": "out"
@@ -54,5 +63,8 @@
         "description": "TI-84 RPG Maker project"
       }
     ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

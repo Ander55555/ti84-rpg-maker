@@ -16,19 +16,26 @@ It is meant for two kinds of people:
   You can edit it, swap in your own combat module, add files, look at the
   generated include files and assemble from inside the app.
 
+The first time it starts, the app asks which you want: **Simple** mode
+(pages and forms) or **Advanced** mode (an editor laid out like a game
+engine, with docks, a script editor and a debugger). Switch any time with
+**Simple / Advanced** at the top of the window or in the **View** menu. The
+game is the same in both.
+
 ---
 
 ## Contents
 
 1. [Getting started](#getting-started)
 2. [Making a game (beginner guide)](#making-a-game-beginner-guide)
-3. [Putting the game on a calculator](#putting-the-game-on-a-calculator)
-4. [Saving, sharing and importing](#saving-sharing-and-importing)
-5. [For developers: the engine](#for-developers-the-engine)
-6. [File formats](#file-formats)
-7. [Building the app from source](#building-the-app-from-source)
-8. [Limits and known gaps](#limits-and-known-gaps)
-9. [Credits and licences](#credits-and-licences)
+3. [Advanced mode](#advanced-mode)
+4. [Putting the game on a calculator](#putting-the-game-on-a-calculator)
+5. [Saving, sharing and importing](#saving-sharing-and-importing)
+6. [For developers: the engine](#for-developers-the-engine)
+7. [File formats](#file-formats)
+8. [Building the app from source](#building-the-app-from-source)
+9. [Limits and known gaps](#limits-and-known-gaps)
+10. [Credits and licences](#credits-and-licences)
 
 ---
 
@@ -36,10 +43,18 @@ It is meant for two kinds of people:
 
 ### Install
 
-Download the Windows build (`TI-84 RPG Maker-<version>-win.zip`, or the
-installer when there is one), unzip it anywhere and run
-**TI-84 RPG Maker.exe**. No other software is needed: the assembler and the
-emulator are built into the app.
+Download the newest version from the
+[Releases page](https://github.com/Ander55555/ti84-rpg-maker/releases):
+
+* **TI-84 RPG Maker Setup <version>.exe** installs the app. This version
+  **updates itself**: a few seconds after it starts it checks the Releases
+  page, downloads a new version in the background and asks you to restart.
+  **Help → Check for Updates…** checks right away.
+* **TI-84 RPG Maker <version>.exe** (portable) and the **-win.zip** run
+  without installing, but do not update themselves.
+
+No other software is needed: the assembler and the emulator are built into
+the app.
 
 To build it yourself, see [Building the app from source](#building-the-app-from-source).
 
@@ -183,6 +198,32 @@ For developers: the engine source files, generated include files, an
 
 ---
 
+## Advanced mode
+
+Advanced mode shows the same game as an engine-style editor:
+
+| Part | What it does |
+|---|---|
+| **Scene** (top left) | The stage you are working on as a tree: its tile map, tile slots, player start, every placed thing, enemies & boss, characters and text. Click one to edit it in the Inspector. |
+| **FileSystem** (bottom left) | Everything in the project: `project.t84rpg` (names, combat, rules), the stages, the art library, the dialogue, the engine scripts (`engine/`) and the files made for each build (`generated/`). |
+| **Workspace** (middle) | **2D** map editor (with a Select tool: click a thing to inspect it, drag it to move it), **Script**, **Art**, **Text**, **Play**, **Project**, **Export** and **Help**. |
+| **Inspector** (right) | The properties of what is selected. |
+| **Output / Debugger / Problems** (bottom) | Build messages (click an error to jump to its line), the debugger, and the problems in every stage. |
+
+**Script** is a Z80 code editor: colours for instructions, registers,
+numbers, labels and comments; line numbers; a list of the file's labels;
+find (Ctrl+F); Tab and Shift+Tab indent. Your changes are saved into the
+project as you type. **⚒ Build** (Ctrl+B) assembles the engine and packs
+every stage, and an error opens the file at its line.
+
+**Debugger**: click the line number next to a label in Script (or type a
+label in the Debugger panel) to set a breakpoint. When the game in **Play**
+reaches it, it pauses. Then **Step** (F10) runs one instruction, **Run 1/30 s**
+runs a moment of the game, and **Pause / Continue** (F8) does what it says.
+The panel shows the Z80 registers and flags, the engine's variables (player
+position and hearts, gems, keys, the room…) and a memory view at any label
+or `$address`.
+
 ## Putting the game on a calculator
 
 Export writes these files (the names use your program name and prefix; here
@@ -248,7 +289,7 @@ itself and loads the rest from the DATA AppVar at start.
 ## For developers: the engine
 
 Every project carries the engine source in `engine/`. The **Advanced** page
-lists the files; editing one stores your version in the project (it is saved
+(Simple mode) and the **Script** workspace (Advanced mode) list the files; editing one stores your version in the project (it is saved
 in the .t84rpg and the zip), and **Undo my changes to this file** goes back
 to the built-in file. **+ New file** adds a file of your own.
 
@@ -370,9 +411,22 @@ npm run dist:win     # Windows installer, portable exe and zip, in out/
 
 `dist:win` works on Windows; on Linux and macOS
 `npx electron-builder --win zip --x64` builds the zip (the installer needs
-Wine). The GitHub Actions workflow in `.github/workflows/windows.yml` builds
-all Windows packages on a Windows runner; run it from the **Actions** tab
-or push a tag such as `v0.1.0`.
+Wine).
+
+### Releasing a new version
+
+The GitHub Actions workflow in `.github/workflows/windows.yml` builds all the
+Windows packages on a Windows runner. Run it from the **Actions** tab for a
+test build (the files are attached to the run). To publish a release that
+installed copies update to:
+
+1. Raise `"version"` in `package.json` (for example to `0.2.0`) and commit.
+2. Push a tag with the same number: `git tag v0.2.0 && git push origin v0.2.0`.
+
+The workflow runs the tests, builds, and publishes the installer, the
+portable exe, the zip and `latest.yml` as a GitHub release. Installed copies
+find it through `latest.yml`. No token needs setting up: the workflow uses
+the repository's own `GITHUB_TOKEN`.
 
 ### Layout
 
@@ -382,6 +436,7 @@ src/core/          pure JS: art, starter art, packing, build, project zip, impor
 src/emu/           the TI-84 emulator (Z80 core + OS call emulation)
 src/main/          Electron main process (window, menus, files)
 src/renderer/      the editor UI (plain JS modules, bundled by esbuild)
+src/renderer/pro/  Advanced mode: docks, inspector, script editor, debugger
 vendor/pasmo/      pasmo assembler built to WebAssembly (GPL, see COPYING)
 tools/             build, tests and the importer for Oni-structure source
 ```
@@ -419,6 +474,7 @@ before you release.
 * Program name ≤ 8 letters, prefix ≤ 4 letters.
 * The emulator only knows the OS calls listed above (no TI ROM).
 * Import from calculator files cannot recover custom program code.
+* Only the installed version updates itself.
 * The Windows build is not code-signed yet, so Windows SmartScreen may warn
   the first time; choose **More info → Run anyway**.
 
@@ -434,9 +490,15 @@ before you release.
 * [pasmo](https://pasmo.speccy.org/) by Julián Albo, GPL v3
   (`vendor/pasmo/COPYING`); here built to WebAssembly with Emscripten.
 * [z80-emulator](https://www.npmjs.com/package/z80-emulator), MIT.
-* [Electron](https://www.electronjs.org/), [esbuild](https://esbuild.github.io/),
+* [Electron](https://www.electronjs.org/), [electron-updater](https://www.electron.build/auto-update), [esbuild](https://esbuild.github.io/),
   [fflate](https://github.com/101arrowz/fflate),
   [electron-builder](https://www.electron.build/).
 
-The app itself has no licence chosen yet (`UNLICENSED` in package.json): all
-rights reserved by the author until one is picked.
+### Licence
+
+The app is **proprietary** (see [LICENSE](LICENSE)): anyone may download and
+use it for free, including to make and sell games, but not copy, change or
+redistribute the app or its code. The source is public so people can read
+it. **Games you make with it are yours**, including the engine code built
+into your calculator files and the starter art. The third-party parts
+above keep their own licences.

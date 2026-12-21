@@ -92,6 +92,7 @@ export function blankProject(opts = {}) {
     milestones: JSON.parse(JSON.stringify(DEFAULT_MILESTONES)),
     rules: defaultRules(),
     stages: [starterStage(1)],
+    engineOverrides: {},
   };
   for (const t of ENGINE_TEXTS) if (t.def !== undefined && p.texts[t.key] === undefined) p.texts[t.key] = t.def;
   for (const b of BATTLE_MENU) p.texts[b.key] = b.def;

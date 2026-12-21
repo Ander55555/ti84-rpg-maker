@@ -95,6 +95,13 @@ function mapTab(app, body, st, si) {
     for (let y = 1; y < st.h; y++) { ctx.beginPath(); ctx.moveTo(0, y * 7 * Z); ctx.lineTo(W * Z, y * 7 * Z); ctx.stroke(); }
     ctx.fillStyle = 'rgba(200,40,40,0.8)'; ctx.font = '11px sans-serif';
     for (let r = 0; r < st.w * st.h; r++) ctx.fillText(String(r + 1), (r % st.w) * 12 * Z + 3, Math.floor(r / st.w) * 7 * Z + 12);
+    // advanced mode: the selected thing or cell
+    const sel = app.sel;
+    let sp = null;
+    if (sel?.kind === 'thing' && st.things[sel.i]) sp = st.things[sel.i];
+    else if (sel?.kind === 'start' && st.start) sp = st.start;
+    else if (sel?.kind === 'cell') sp = sel;
+    if (sp) { ctx.strokeStyle = '#3d8fe0'; ctx.lineWidth = 3; ctx.strokeRect(sp.x * Z - 1, sp.y * Z - 1, Z + 2, Z + 2); }
   };
   const checkProblems = () => {
     probBox.innerHTML = '';
@@ -125,9 +132,19 @@ function mapTab(app, body, st, si) {
     st.map[y] = row.slice(0, x) + t.toString(16) + row.slice(x + 1);
     return true;
   };
+  let dragFrom = null;
   const apply = (pos, e, first) => {
     if (!pos) return;
     const right = e.buttons === 2 || e.button === 2;
+    if (vs.mapTool === 'select') {
+      if (!first) return;
+      const idx = st.things.findIndex(t => t.x === pos.x && t.y === pos.y);
+      if (idx >= 0) { dragFrom = { kind: 'thing', i: idx, x: pos.x, y: pos.y }; app.select({ kind: 'thing', i: idx }); }
+      else if (st.start && st.start.x === pos.x && st.start.y === pos.y) { dragFrom = { kind: 'start', x: pos.x, y: pos.y }; app.select({ kind: 'start' }); }
+      else app.select({ kind: 'cell', x: pos.x, y: pos.y });
+      draw();
+      return;
+    }
     if (vs.mapTool === 'tile') {
       if (right) { vs.slot = parseInt(st.map[pos.y][pos.x], 16); renderPalette(); return; }
       if (first) app.change(() => {});
@@ -172,18 +189,29 @@ function mapTab(app, body, st, si) {
     }
     if (painting && vs.mapTool === 'tile') apply(pos, e, false);
   });
-  window.onmouseup = () => { if (painting) { painting = false; checkProblems(); app.setDirty(true); } };
+  window.onmouseup = e => {
+    if (dragFrom) {
+      const pos = at(e), d = dragFrom; dragFrom = null;
+      if (pos && (pos.x !== d.x || pos.y !== d.y) && !st.things.some(t => t.x === pos.x && t.y === pos.y)) {
+        app.change(() => { const o = d.kind === 'thing' ? st.things[d.i] : st.start; o.x = pos.x; o.y = pos.y; });
+        draw(); app.select(app.sel);
+      }
+    }
+    if (painting) { painting = false; checkProblems(); app.setDirty(true); }
+  };
 
   // ---- palette
   const pal = h('div', { class: 'palette' });
   const renderPalette = () => {
     pal.innerHTML = '';
     pal.append(h('div', { class: 'toolrow' },
-      [['tile', '✎ Paint tiles'], ['fill', '▧ Fill'], ['thing', '★ Place things']].map(([id, label]) =>
+      [...(app.mode === 'pro' ? [['select', '⌖ Select']] : []), ['tile', '✎ Paint tiles'], ['fill', '▧ Fill'], ['thing', '★ Place things']].map(([id, label]) =>
         h('button', { class: 'tool' + (vs.mapTool === id ? ' on' : ''), onclick: () => { vs.mapTool = id; renderPalette(); } }, label)),
       h('div', { class: 'grow' }),
       h('label', { class: 'hint' }, 'Zoom ', select([[2, '2×'], [3, '3×'], [4, '4×'], [5, '5×']], vs.zoom, v => { vs.zoom = Number(v); app.render(); }))));
-    if (vs.mapTool !== 'thing') {
+    if (vs.mapTool === 'select') {
+      pal.append(h('div', { class: 'hint' }, 'Click a thing, the start point or a tile to see it in the Inspector. Drag a thing to move it.'));
+    } else if (vs.mapTool !== 'thing') {
       const slots = h('div', { class: 'slots' });
       for (let i = 0; i < 15; i++) {
         const t = st.tiles[i];
@@ -210,6 +238,7 @@ function mapTab(app, body, st, si) {
       pal.append(things, h('div', { class: 'hint' }, `Click to place, right-click to remove. At most ${LIMITS.thingsPerScreen} things on one screen. Add characters in the Characters tab.`));
     }
   };
+  if (vs.mapTool === 'select' && app.mode !== 'pro') vs.mapTool = 'tile';
   renderPalette();
   draw();
   checkProblems();
@@ -420,3 +449,5 @@ function settingsTab(app, body, st) {
   }
   body.append(section('Screens', h('p', { class: 'hint' }, 'Dark screens show only a small window around the player until a Switch tile (a lamp) is hit there. Wind pushes the player on a beat.'), grid));
 }
+
+export { thingArt, mapTab, tilesTab, enemiesTab, talkTab, textTab, settingsTab, TABS };
