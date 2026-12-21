@@ -1,0 +1,10 @@
+{
+  "name": "ti84-rpg-maker",
+  "version": "0.1.0",
+  "description": "Make RPGs for the TI-84 Plus and export them as calculator files",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node tools/test.js"
+  }
+}
