@@ -5,14 +5,55 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node tools/test.js"
-  },
-  "dependencies": {
-    "fflate": "^0.8.4",
-    "z80-emulator": "^2.3.0"
+    "build:ui": "node tools/build-ui.mjs",
+    "start": "node tools/build-ui.mjs && electron .",
+    "test": "node tools/test.js",
+    "dist:win": "node tools/build-ui.mjs --minify && electron-builder --win",
+    "dist:dir": "node tools/build-ui.mjs --minify && electron-builder --win --dir"
   },
   "devDependencies": {
     "electron": "^45.8.2",
-    "esbuild": "^0.28.2"
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "z80-emulator": "^2.3.0"
+  },
+  "main": "src/main/main.cjs",
+  "author": "Andrew",
+  "license": "UNLICENSED",
+  "build": {
+    "appId": "com.ander55555.ti84rpgmaker",
+    "productName": "TI-84 RPG Maker",
+    "files": [
+      "dist/**",
+      "!dist/**/*.map",
+      "src/main/**",
+      "engine/**",
+      "samples/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "out"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable",
+        "zip"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "fileAssociations": [
+      {
+        "ext": "t84rpg",
+        "name": "TI-84 RPG project",
+        "description": "TI-84 RPG Maker project"
+      }
+    ]
   }
 }
