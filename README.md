@@ -383,28 +383,21 @@ src/emu/           the TI-84 emulator (Z80 core + OS call emulation)
 src/main/          Electron main process (window, menus, files)
 src/renderer/      the editor UI (plain JS modules, bundled by esbuild)
 vendor/pasmo/      pasmo assembler built to WebAssembly (GPL, see COPYING)
-tests/fixtures/    the Oni game as a project, used only by the tests (not in the app)
-tools/             build, tests, Oni importer and regression scripts
+tools/             build, tests and the importer for Oni-structure source
 ```
 
 ### Tests
 
 `npm test` (`tools/test.js`) checks that:
 
-* the Oni test game builds into its 11 calculator files and boots in the
-  emulator,
-* a new game uses none of the Oni game's art, and a starter stage can be
-  added to a bigger game,
+* a nine-stage game made from the starter stage builds into its 11
+  calculator files and boots in the emulator,
 * the starter stage can be played to the end with real-time and with
   turn-based combat (an automatic player walks it), and a battle happens,
 * a project survives a zip round trip,
-* importing the Oni calculator files gives back all 9 maps, with and
-  without its art library to match against,
+* importing the nine-stage game's calculator files gives back its maps and
+  tile pictures,
 * a 12-stage game builds and loads.
-
-`tools/oni_regress.js` builds the Oni test game into the original Oni repository's
-Python test harness, where all 9 stages are played to the end with the same
-frame counts as the original game.
 
 ### The emulator
 
