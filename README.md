@@ -44,7 +44,7 @@ game is the same in both.
 ### Install
 
 Download the newest version from the
-[Releases page](https://github.com/Ander55555/ti84-rpg-maker/releases):
+[Releases page](https://github.com/Labyrinth-Calculators/ti84-rpg-maker/releases):
 
 * **TI-84 RPG Maker Setup <version>.exe** installs the app. This version
   **updates itself**: a few seconds after it starts it checks the Releases
@@ -52,6 +52,12 @@ Download the newest version from the
   **Help → Check for Updates…** checks right away.
 * **TI-84 RPG Maker <version>.exe** (portable) and the **-win.zip** run
   without installing, but do not update themselves.
+
+> **Windows may warn you the first time.** The app is not code-signed, so
+> Windows SmartScreen can show "Windows protected your PC". Click
+> **More info**, then **Run anyway**. You only need to do this once per
+> version. Your browser may also ask whether to keep the download; choose
+> **Keep**.
 
 No other software is needed: the assembler and the emulator are built into
 the app.
@@ -475,16 +481,15 @@ before you release.
 * The emulator only knows the OS calls listed above (no TI ROM).
 * Import from calculator files cannot recover custom program code.
 * Only the installed version updates itself.
-* The Windows build is not code-signed yet, so Windows SmartScreen may warn
-  the first time; choose **More info → Run anyway**.
+* The Windows build is not code-signed, so Windows SmartScreen warns the
+  first time; choose **More info → Run anyway**.
 
 ---
 
 ## Credits and licences
 
-* *Blade of the Nine Oni* and its engine, by Andrew
-  ([ti84-samurai-rpg](https://github.com/Ander55555/ti84-samurai-rpg)),
-  are the base of the engine. The game itself is not included in the app.
+* *Blade of the Nine Oni* and its engine, by Andrew, are the base of the
+  engine. The game itself is not included in the app.
 * The starter art (`src/core/starterart.js`) was drawn for this app and is
   not taken from *Blade of the Nine Oni*.
 * [pasmo](https://pasmo.speccy.org/) by Julián Albo, GPL v3

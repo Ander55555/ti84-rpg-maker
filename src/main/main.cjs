@@ -48,7 +48,7 @@ function createWindow() {
     { label: 'Help', submenu: [
       { label: 'Guide', click: send('help') },
       { label: 'Check for Updates…', click: () => checkForUpdates(true) },
-      { label: 'Project on GitHub', click: () => shell.openExternal('https://github.com/Ander55555/ti84-rpg-maker') },
+      { label: 'Project on GitHub', click: () => shell.openExternal('https://github.com/Labyrinth-Calculators/ti84-rpg-maker') },
     ] },
   ]);
   Menu.setApplicationMenu(menu);

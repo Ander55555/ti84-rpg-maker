@@ -36,7 +36,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "Ander55555",
+        "owner": "Labyrinth-Calculators",
         "repo": "ti84-rpg-maker",
         "releaseType": "release"
       }
