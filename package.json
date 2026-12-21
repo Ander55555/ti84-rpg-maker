@@ -6,5 +6,8 @@
   "private": true,
   "scripts": {
     "test": "node tools/test.js"
+  },
+  "dependencies": {
+    "z80-emulator": "^2.3.0"
   }
 }

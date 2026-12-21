@@ -83,6 +83,23 @@ export const ENGINE_TEXTS = [
   { key: 'txt_st_shuri', label: 'Status: thrown weapon level', lines: 1 },
   { key: 'txt_press', label: 'Message box: continue prompt', lines: 1 },
   { key: 'txt_paused', label: 'Pause screen', lines: 1 },
+  // turn-based battles only
+  { key: 'txt_b_foe', label: 'Battle: foe HP label', lines: 1, w: 10, combat: 'turn', def: 'FOE HP' },
+  { key: 'txt_b_you', label: 'Battle: your HP label', lines: 1, w: 10, combat: 'turn', def: 'YOU' },
+  { key: 'txt_b_hit', label: 'Battle: you hit (damage follows)', lines: 2, w: 20, combat: 'turn', def: 'YOU STRIKE FOR' },
+  { key: 'txt_b_miss', label: 'Battle: you missed', lines: 2, w: 22, combat: 'turn', def: 'YOU MISSED!' },
+  { key: 'txt_b_ouch', label: 'Battle: foe hits (damage follows)', lines: 2, w: 20, combat: 'turn', def: 'THE FOE HITS FOR' },
+  { key: 'txt_b_fmiss', label: 'Battle: foe missed', lines: 2, w: 22, combat: 'turn', def: 'THE FOE MISSED!' },
+  { key: 'txt_b_guard', label: 'Battle: you guard', lines: 2, w: 22, combat: 'turn', def: 'YOU RAISE YOUR GUARD.' },
+  { key: 'txt_b_block', label: 'Battle: hit blocked', lines: 2, w: 22, combat: 'turn', def: 'BLOCKED!' },
+  { key: 'txt_b_fled', label: 'Battle: ran away', lines: 2, w: 22, combat: 'turn', def: 'YOU GOT AWAY!' },
+  { key: 'txt_b_nofl', label: 'Battle: could not run', lines: 2, w: 22, combat: 'turn', def: "YOU CAN'T GET AWAY!" },
+  { key: 'txt_b_won', label: 'Battle: won', lines: 2, w: 22, combat: 'turn', def: 'VICTORY!' },
+];
+// The four battle menu choices (turn-based), at most 9 characters each.
+export const BATTLE_MENU = [
+  { key: 'menu_fight', label: 'Menu: fight', def: 'FIGHT' }, { key: 'menu_throw', label: 'Menu: throw', def: 'THROW' },
+  { key: 'menu_guard', label: 'Menu: guard', def: 'GUARD' }, { key: 'menu_run', label: 'Menu: run', def: 'RUN' },
 ];
 
 export function stageChar(n) {

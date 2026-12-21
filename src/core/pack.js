@@ -3,7 +3,7 @@
 // TI file wrappers (.8xp / .8xv).
 import { tileBytes, spriteBytes, sprite16Bytes, enc, FONT, FONTORDER, bits, TEXT_W } from './art.js';
 import { ENGINE_SPRITES, ENGINE_TEXTS, TILE_FLAGS, BEHAVIORS, ENEMY_FLAGS, BOSS_FLAGS,
-  BOSS_PATTERNS, THING_TYPES, WIND_DIRS, LIMITS, MILESTONE_REWARDS, stageVarName, varNames } from './defs.js';
+  BOSS_PATTERNS, THING_TYPES, WIND_DIRS, LIMITS, MILESTONE_REWARDS, BATTLE_MENU, stageVarName, varNames } from './defs.js';
 
 const BLANK_TILE = Array(8).fill('........');
 
@@ -269,11 +269,19 @@ export function genDataInc(project, engine = {}) {
   for (const ch of FONTORDER) lines.push(db(FONT[ch].map(x => bits(x + '.....', 'X'))) + '   ; ' + JSON.stringify(ch));
   lines.push('');
   for (const t of ENGINE_TEXTS) {
-    if (t.engine && !engine[t.engine]) continue;
-    let v = project.texts[t.key];
+    if (t.combat && t.combat !== engine.combat) continue;
+    let v = project.texts[t.key] ?? t.def;
     if (v === undefined) throw new Error(`missing engine text ${t.key}`);
     lines.push(t.key + ':');
     lines.push(db(enc(v, t.w || TEXT_W, t.lines || 7, `the text "${t.label || t.key}"`)));
+  }
+  if (engine.combat === 'turn') {
+    const m = BATTLE_MENU.map(b => {
+      const v = project.texts[b.key] ?? b.def;
+      if (v.length > 9) throw new Error(`the battle menu choice "${v}" is longer than 9 characters`);
+      return v;
+    });
+    lines.push('txt_b_menu:', db(enc(m[0].padEnd(10) + m[1] + '\n' + m[2].padEnd(10) + m[3], 22, 2, 'the battle menu')));
   }
   // gem milestones: dw gems, db reward, dw message (same messages shared)
   const ms = project.milestones || [];
